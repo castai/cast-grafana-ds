@@ -49,7 +49,7 @@ func NewDatasource(_ context.Context, settings backend.DataSourceInstanceSetting
 	}
 	org := strings.TrimSpace(config.OrganizationID)
 	if org != "" && !organizationIDPattern.MatchString(org) {
-		return nil, fmt.Errorf("Cast AI organization ID must be a UUID")
+		return nil, fmt.Errorf("organization ID must be a Cast AI UUID")
 	}
 	return &Datasource{
 		organizationID: org,
@@ -108,13 +108,13 @@ func (d *Datasource) fetchWithBody(ctx context.Context, method, path string, par
 	if err != nil {
 		return backend.StatusBadGateway, fmt.Errorf("could not reach the Cast AI API: %w", err)
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	switch res.StatusCode {
 	case http.StatusOK:
 	case http.StatusUnauthorized, http.StatusForbidden:
-		return backend.Status(res.StatusCode), fmt.Errorf("Cast AI denied access. Check the API key, region, and organization report permissions")
+		return backend.Status(res.StatusCode), fmt.Errorf("access denied by Cast AI. Check the API key, region, and organization report permissions")
 	default:
-		return backend.StatusBadGateway, fmt.Errorf("Cast AI returned HTTP %d", res.StatusCode)
+		return backend.StatusBadGateway, fmt.Errorf("unexpected HTTP %d from Cast AI", res.StatusCode)
 	}
 
 	if err := json.NewDecoder(io.LimitReader(res.Body, 32<<20)).Decode(target); err != nil {
