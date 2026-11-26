@@ -618,7 +618,7 @@
                 "value": [
                   {
                     "title": "Open migration timeline",
-                    "url": "/d/castai-radar-live-migration?from=${__from}&to=${__to}&var-cluster=${cluster:percentencode}&var-namespace=${namespace:percentencode}&var-kind=${kind:percentencode}&var-workload=${workload:percentencode}&var-status=${status:percentencode}&var-migration=${__value.raw}#panel-3"
+                    "url": "/d/castai-radar-live-migration?from=${__from}&to=${__to}&var-cluster=${cluster:percentencode}&var-namespace=${namespace:percentencode}&var-kind=${kind:percentencode}&var-workload=${workload:percentencode}&var-status=${status:percentencode}&var-migration=${__value.raw}&viewPanel=3"
                   }
                 ]
               }

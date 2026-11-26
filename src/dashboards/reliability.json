@@ -116,8 +116,8 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Explore WOOP workloads",
-                    "url": "/d/castai-radar-workloads?from=${__from}&to=${__to}&var-cluster=${__data.fields[\"Cluster ID\"]}"
+                    "title": "View cluster reliability",
+                    "url": "/d/castai-radar-reliability?from=${__from}&to=${__to}&var-cluster=${__data.fields[\"Cluster ID\"]}&viewPanel=2"
                   }
                 ]
               }
@@ -465,6 +465,14 @@
   ],
   "editable": true,
   "links": [
+    {
+      "type": "link",
+      "title": "Namespace and workload reliability",
+      "url": "/d/castai-radar-workload-reliability",
+      "keepTime": true,
+      "includeVars": true,
+      "targetBlank": false
+    },
     {
       "type": "dashboards",
       "title": "Cast AI dashboards",

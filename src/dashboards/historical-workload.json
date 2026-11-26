@@ -30,6 +30,22 @@
   },
   "panels": [
     {
+      "id": 90,
+      "type": "text",
+      "title": "Explore details",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "The table shows attributed spend across your filters. Select a workload row to open its cost trend for the same dates."
+      }
+    },
+    {
       "id": 10,
       "title": "Attributed spend",
       "type": "table",
@@ -40,7 +56,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 3,
         "w": 24,
         "h": 12
       },
@@ -82,7 +98,7 @@
                 "value": [
                   {
                     "title": "Open historical workload cost",
-                    "url": "/d/castai-radar-historical-workload?from=${__from}&to=${__to}&var-cluster=${cluster:percentencode}&var-namespace=${__data.fields[\"Namespace\"]}&var-kind=${__data.fields[\"Kind\"]}&var-workload=${__value.raw}"
+                    "url": "/d/castai-radar-historical-workload?from=${__from}&to=${__to}&var-cluster=${cluster:percentencode}&var-namespace=${__data.fields[\"Namespace\"]}&var-kind=${__data.fields[\"Kind\"]}&var-workload=${__value.raw}&viewPanel=7"
                   }
                 ]
               }
@@ -102,7 +118,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 15,
         "w": 6,
         "h": 5
       },
@@ -145,7 +161,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 12,
+        "y": 15,
         "w": 18,
         "h": 13
       },

@@ -118,7 +118,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Autoscaler savings",
+      "title": "Reported autoscaler savings",
       "datasource": {
         "type": "castai-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
@@ -156,7 +156,7 @@
         },
         "overrides": []
       },
-      "description": "Reported combined node and workload autoscaler savings."
+      "description": "The autoscaler savings total reported by Cast AI Value Realization. Use this headline independently of the source series shown below."
     },
     {
       "id": 4,
@@ -349,7 +349,7 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Savings by source",
+      "title": "Reported savings by source",
       "datasource": {
         "type": "castai-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
@@ -488,7 +488,7 @@
           }
         ]
       },
-      "description": "Daily savings reported for node autoscaling, workload autoscaling, and hibernation."
+      "description": "Node autoscaling, workload autoscaling, and hibernation as individually reported by Cast AI. The headline autoscaler total is a separate API field. Use the source series to compare trends."
     }
   ],
   "editable": true,

@@ -116,6 +116,11 @@
       "type": "dashboard",
       "name": "Cast AI Radar · Storage Details",
       "path": "dashboards/storage-detail.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Workload Reliability",
+      "path": "dashboards/workload-reliability.json"
     }
   ]
 }

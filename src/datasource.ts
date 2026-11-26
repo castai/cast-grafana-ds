@@ -27,7 +27,10 @@ export class DataSource extends DataSourceWithBackend<CastQuery, CastOptions> {
   }
 
   filterQuery(query: CastQuery): boolean {
-    const historical = query.queryType === 'historicalWorkloadTotal' || query.queryType === 'historicalWorkloadTrend';
+    const historical =
+      query.queryType === 'historicalWorkloadTotal' ||
+      query.queryType === 'historicalWorkloadTrend' ||
+      query.queryType === 'workloadReliabilityTrend';
     if (historical) {
       const template = getTemplateSrv();
       return [query.clusterId, query.namespace, query.workloadKind, query.workloadName].every((part) => {
@@ -38,6 +41,9 @@ export class DataSource extends DataSourceWithBackend<CastQuery, CastOptions> {
     if (query.queryType === 'storageDetail') {
       const name = getTemplateSrv().replace(query.workloadName);
       return Boolean(name && !name.startsWith('$'));
+    }
+    if (query.queryType === 'workloadReliability' || query.queryType === 'namespaceReliability') {
+      return Boolean(query.clusterId);
     }
     if (query.queryType === 'migrationTimeline') {
       const template = getTemplateSrv();
@@ -91,25 +97,33 @@ export class DataSource extends DataSourceWithBackend<CastQuery, CastOptions> {
       'migrationStatuses',
     ].indexOf(kind);
     const migration = migrationColumn >= 0;
+    const reliabilityColumn = ['reliableNamespaces', 'reliableKinds', 'reliableWorkloads'].indexOf(kind);
+    const workloadReliability = reliabilityColumn >= 0;
+    const costNamespaces = kind === 'costNamespaces';
     const historical = kind === 'historicalWorkloads' || kind === 'historicalNamespaces';
     const workloadKind = historical ? namespaceFilter(labelSelector) : undefined;
-    const workloadVariable = migration || historical || kind === 'workloads' || kind === 'namespaces';
+    const workloadVariable =
+      costNamespaces || workloadReliability || migration || historical || kind === 'workloads' || kind === 'namespaces';
     if (workloadVariable && !clusterId) {
       return [];
     }
-    const queryTypes = migration
-      ? ['migrationEvents']
-      : historical
-        ? ['workloadCostList']
-        : kind === 'namespaces'
-          ? ['workloadList', 'workloadCostList']
-          : kind === 'workloads'
-            ? ['workloadList']
-            : kind === 'reliabilityClusters'
-              ? ['reliabilityFleet']
-              : kind === 'workloadClusters'
-                ? ['workloadClusters']
-                : [];
+    const queryTypes = costNamespaces
+      ? ['costNamespaces']
+      : workloadReliability
+        ? ['workloadReliability']
+        : migration
+          ? ['migrationEvents']
+          : historical
+            ? ['workloadCostList']
+            : kind === 'namespaces'
+              ? ['workloadList', 'workloadCostList']
+              : kind === 'workloads'
+                ? ['workloadList']
+                : kind === 'reliabilityClusters'
+                  ? ['reliabilityFleet']
+                  : kind === 'workloadClusters'
+                    ? ['workloadClusters']
+                    : [];
     if (!queryTypes.length) {
       return [];
     }
@@ -123,8 +137,8 @@ export class DataSource extends DataSourceWithBackend<CastQuery, CastOptions> {
         queryType,
         clusterId,
         namespace: selectedNamespace,
-        labelSelector: historical || migration ? undefined : labelSelector,
-        workloadKind: migration ? namespaceFilter(labelSelector) : undefined,
+        labelSelector: historical || migration || workloadReliability ? undefined : labelSelector,
+        workloadKind: migration || workloadReliability ? namespaceFilter(labelSelector) : undefined,
         workloadName: migration ? namespaceFilter(template.replace(workload, options.scopedVars)) : undefined,
         datasource: { type: this.type, uid: this.uid },
       })),
@@ -146,6 +160,14 @@ export class DataSource extends DataSourceWithBackend<CastQuery, CastOptions> {
     }
     if (result?.error) {
       throw new Error(result.error);
+    }
+    if (costNamespaces) {
+      const values = result?.frames?.[0]?.data.values[0] ?? [];
+      return [...new Set(values.filter(Boolean))].sort().map((value) => ({ text: value, value }));
+    }
+    if (workloadReliability) {
+      const values = result?.frames?.[0]?.data.values[reliabilityColumn] ?? [];
+      return [...new Set(values.filter(Boolean))].sort().map((value) => ({ text: value, value }));
     }
     if (migration) {
       const values = result?.frames?.[0]?.data.values[migrationColumn + 1] ?? [];

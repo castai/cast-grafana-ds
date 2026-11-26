@@ -172,7 +172,7 @@ func (d *Datasource) QueryData(ctx context.Context, req *backend.QueryDataReques
 			response.Responses[query.RefID] = backend.ErrDataResponse(backend.StatusBadRequest, "Select a Cast AI cluster")
 			continue
 		}
-		if (definition.family == "nodeStorage" || definition.family == "inventoryNodes" || definition.family == "optimizationConstraints" || definition.family == "rebalancingPlans" || definition.family == "networkCost" || definition.family == "migrationSummary" || definition.family == "estimatedWorkloadSavings" || definition.family == "clusterReliability" || definition.family == "workloadList" || definition.family == "workloadDetail" || definition.family == "workloadEvents" || definition.family == "workloadCostList" || definition.family == "workloadSpendChange" || definition.family == "workloadCostDetail") && !organizationIDPattern.MatchString(model.ClusterID) {
+		if (definition.family == "costNamespaces" || definition.family == "nodeStorage" || definition.family == "inventoryNodes" || definition.family == "optimizationConstraints" || definition.family == "rebalancingPlans" || definition.family == "networkCost" || definition.family == "migrationSummary" || definition.family == "estimatedWorkloadSavings" || definition.family == "clusterReliability" || definition.family == "workloadList" || definition.family == "workloadDetail" || definition.family == "workloadEvents" || definition.family == "workloadCostList" || definition.family == "workloadSpendChange" || definition.family == "workloadCostDetail") && !organizationIDPattern.MatchString(model.ClusterID) {
 			response.Responses[query.RefID] = backend.ErrDataResponse(backend.StatusBadRequest, "Select a Cast AI cluster")
 			continue
 		}
@@ -192,7 +192,14 @@ func (d *Datasource) QueryData(ctx context.Context, req *backend.QueryDataReques
 		key := reportKey{query.TimeRange.From, query.TimeRange.To, model.UseListingPrices, definition.family, model.ClusterID, model.WorkloadID, optionalWorkloadFilter(model.Namespace), model.LabelSelector, optionalWorkloadFilter(model.WorkloadKind), optionalWorkloadFilter(model.WorkloadName), optionalWorkloadFilter(model.MigrationID), optionalWorkloadFilter(model.MigrationStatus)}
 		fetched, cached := reports[key]
 		if !cached {
-			if key.family == "storageDetail" {
+			if key.family == "workloadReliability" || key.family == "workloadReliabilityTrend" {
+				detail := key.family == "workloadReliabilityTrend"
+				if !organizationIDPattern.MatchString(key.cluster) || (detail && (!workloadPathSegment(key.namespace) || !workloadPathSegment(key.kind) || !workloadPathSegment(key.name))) {
+					response.Responses[query.RefID] = backend.ErrDataResponse(backend.StatusBadRequest, "Select a cluster and, for workload trends, a namespace, kind, and workload")
+					continue
+				}
+				fetched.report, fetched.status, fetched.err = d.loadWorkloadReliability(ctx, key.cluster, key.namespace, key.kind, key.name, detail, key.to.Sub(key.from), reportParams(key.from, key.to, key.listing))
+			} else if key.family == "storageDetail" {
 				fetched.report, fetched.status, fetched.err = d.loadStorageDetail(ctx, key.cluster, key.kind, key.name, key.namespace, key.labels)
 			} else if key.family == "migrationEvents" || key.family == "migrationTimeline" {
 				if !organizationIDPattern.MatchString(key.cluster) || (key.family == "migrationTimeline" && !workloadPathSegment(key.migrationID)) {

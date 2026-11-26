@@ -32,7 +32,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Compute cost",
+      "title": "Total cluster spend",
       "datasource": {
         "type": "castai-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
@@ -69,7 +69,8 @@
           "unit": "currencyUSD"
         },
         "overrides": []
-      }
+      },
+      "description": "Total attributed cluster spend, including storage, for the selected period."
     },
     {
       "id": 2,
@@ -158,7 +159,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Compute cost over time",
+      "title": "Cluster spend over time",
       "datasource": {
         "type": "castai-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
@@ -201,13 +202,13 @@
         },
         "overrides": []
       },
-      "description": "Daily spend for ranges of one day or more. Shorter ranges show the average hourly cost rate in each bucket."
+      "description": "Daily cluster spend for ranges of one day or longer. Shorter ranges show average hourly cost rates, including storage."
     },
     {
       "id": 29,
-      "title": "Top clusters by compute cost",
+      "title": "Top clusters by spend",
       "type": "timeseries",
-      "description": "Top clusters by spend. Shorter than one day, the series show average hourly cost rates.",
+      "description": "Top clusters by total attributed spend, including storage. Shorter ranges show average hourly cost rates.",
       "datasource": {
         "type": "castai-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
@@ -252,7 +253,7 @@
     {
       "id": 6,
       "type": "table",
-      "title": "Compute cost by cluster",
+      "title": "Spend by cluster",
       "datasource": {
         "type": "castai-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
@@ -313,10 +314,22 @@
                 ]
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Compute cost"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Total spend"
+              }
+            ]
           }
         ]
       },
-      "description": "Includes the resource and instance lifecycle breakdown for each cluster in the selected range."
+      "description": "Total spend includes storage. On-demand, Spot, and Spot fallback are compute purchasing categories."
     },
     {
       "id": 32,
@@ -456,14 +469,14 @@
             },
             "overrides": []
           },
-          "description": "Percentage change in compute spend compared with the preceding period. When Cast AI does not provide a comparison, Grafana uses the preceding range of equal length. A zero or unavailable baseline shows N/A."
+          "description": "Change in total cluster spend, including storage, compared with the prior period. A zero or unavailable prior total shows N/A."
         }
       ]
     },
     {
       "id": 33,
       "type": "row",
-      "title": "Purchasing mix",
+      "title": "Compute purchasing mix",
       "collapsed": true,
       "gridPos": {
         "x": 0,
@@ -512,7 +525,8 @@
               "unit": "currencyUSD"
             },
             "overrides": []
-          }
+          },
+          "description": "Compute spend for this purchasing category. Storage is tracked separately in Cost drivers."
         },
         {
           "id": 23,
@@ -554,7 +568,8 @@
               "unit": "currencyUSD"
             },
             "overrides": []
-          }
+          },
+          "description": "Compute spend for this purchasing category. Storage is tracked separately in Cost drivers."
         },
         {
           "id": 24,
@@ -596,7 +611,8 @@
               "unit": "currencyUSD"
             },
             "overrides": []
-          }
+          },
+          "description": "Compute spend for this purchasing category. Storage is tracked separately in Cost drivers."
         }
       ]
     },

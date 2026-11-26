@@ -24,6 +24,10 @@ func reportType[T any](family string, frame func(T) *data.Frame) reportDefinitio
 }
 
 var reportsByType = map[string]reportDefinition{
+	"costNamespaces":            reportType("costNamespaces", costNamespacesFrame),
+	"workloadReliability":       reportType("workloadReliability", workloadReliabilityFrame),
+	"namespaceReliability":      reportType("workloadReliability", namespaceReliabilityFrame),
+	"workloadReliabilityTrend":  reportType("workloadReliabilityTrend", workloadReliabilityTrendFrame),
 	"storageDetail":             reportType("storageDetail", storageDetailFrame),
 	"nodeStorage":               reportType("nodeStorage", nodeStorageFrame),
 	"idleDisks":                 reportType("idleDisks", idleDisksFrame),
@@ -73,6 +77,16 @@ func (d *Datasource) loadReport(ctx context.Context, family, clusterID, workload
 	var result any
 	method := http.MethodGet
 	switch family {
+	case "costNamespaces":
+		body, err := json.Marshal(struct {
+			ClusterIDs []string `json:"clusterIds"`
+		}{[]string{clusterID}})
+		if err != nil {
+			return nil, backend.StatusInternal, err
+		}
+		var report costNamespacesReport
+		status, err := d.fetchWithBody(ctx, http.MethodPost, "/v1/cost-reports/namespaces", params, bytes.NewReader(body), &report)
+		return &report, status, err
 	case "nodeStorage":
 		path, result, params = "/v1/cost-reports/clusters/"+clusterID+"/nodes/storage", &nodeStorageReport{}, nil
 	case "idleDisks":
@@ -337,6 +351,20 @@ func dailySavingsFrame(report savingsReport) *data.Frame {
 	frame := savingsFrame("Daily savings", data.NewField("Time", nil, []time.Time{}))
 	for _, row := range report.Daily {
 		frame.AppendRow(append([]any{row.Time}, row.Cost.values()...)...)
+	}
+	return frame
+}
+
+type costNamespacesReport struct {
+	ClusterNamespaces []struct{ Namespaces []string }
+}
+
+func costNamespacesFrame(report costNamespacesReport) *data.Frame {
+	frame := data.NewFrame("Cost namespaces", textField("Namespace"))
+	for _, cluster := range report.ClusterNamespaces {
+		for _, namespace := range cluster.Namespaces {
+			frame.AppendRow(namespace)
+		}
 	}
 	return frame
 }
