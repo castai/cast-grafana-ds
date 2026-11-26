@@ -49,7 +49,7 @@ func (d *Datasource) loadWorkloadEvents(ctx context.Context, cluster, workload, 
 			return events, backend.StatusOK, nil
 		}
 		if seen[page.NextCursor] {
-			return nil, backend.StatusBadGateway, fmt.Errorf("Cast AI returned a repeated workload event page")
+			return nil, backend.StatusBadGateway, fmt.Errorf("repeated workload event page from Cast AI")
 		}
 		seen[page.NextCursor] = true
 		params.Set("page.cursor", page.NextCursor)

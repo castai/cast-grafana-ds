@@ -38,7 +38,7 @@ func (d *Datasource) loadClusterEfficiency(ctx context.Context, params url.Value
 			break
 		}
 		if seen[page.NextCursor] {
-			return nil, backend.StatusBadGateway, fmt.Errorf("Cast AI returned a repeated cluster efficiency page")
+			return nil, backend.StatusBadGateway, fmt.Errorf("repeated cluster efficiency page from Cast AI")
 		}
 		seen[page.NextCursor] = true
 		params.Set("page.cursor", page.NextCursor)
