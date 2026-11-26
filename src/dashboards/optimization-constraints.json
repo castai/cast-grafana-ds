@@ -1,0 +1,120 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_CASTAI_RADAR",
+      "label": "Cast AI Radar",
+      "type": "datasource",
+      "pluginId": "castai-radar-datasource",
+      "pluginName": "Cast AI Radar"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "castai-radar-datasource",
+      "name": "Cast AI Radar",
+      "version": "0.1.0"
+    }
+  ],
+  "id": null,
+  "uid": "castai-radar-optimization-constraints",
+  "title": "Cast AI Radar · Optimization Constraints",
+  "description": "Current workload and resource optimization restrictions.",
+  "tags": ["cast-ai", "finops", "kubernetes", "cast-ai-radar"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-30d/d",
+    "to": "now/d"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Optimization constraints",
+      "description": "Resources with constraints reported by Cast AI. This view reflects the latest report.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "queryType": "optimizationConstraints",
+          "clusterId": "$cluster",
+          "namespace": "$namespace"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "enablePagination": true
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    }
+  ],
+  "editable": true,
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Cast AI dashboards",
+      "tags": ["cast-ai-radar"],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "cluster",
+        "label": "Cluster",
+        "query": "workloadClusters",
+        "type": "query",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "namespace",
+        "label": "Namespace",
+        "query": "namespaces:$cluster",
+        "type": "query",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 2,
+        "multi": false,
+        "includeAll": true,
+        "options": [],
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "allValue": "*"
+      }
+    ]
+  }
+}

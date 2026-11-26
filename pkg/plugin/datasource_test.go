@@ -1,0 +1,70 @@
+package plugin
+
+import (
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+
+	"github.com/grafana/grafana-plugin-sdk-go/backend"
+)
+
+func TestOrganizationCostQueries(t *testing.T) {
+	start := time.Date(2026, 11, 20, 0, 0, 0, 0, time.UTC)
+	end := start.AddDate(0, 0, 2)
+	requests := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests++
+		if r.Method != "GET" || r.URL.Path != costReportPath || r.Header.Get("X-API-Key") != "test-key" {
+			t.Errorf("unexpected method, path, or authentication header")
+		}
+		if q := r.URL.Query(); q.Get("startTime") != start.Format(time.RFC3339) ||
+			q.Get("endTime") != end.Format(time.RFC3339) || q.Get("useListingPrices") != "true" {
+			t.Errorf("unexpected report parameters: %v", q)
+		}
+		_, _ = io.WriteString(w, `{
+			"summary":{"totalCost":"3.25","storageCost":null},
+			"clusters":[{"clusterId":"cluster-1","clusterName":"test","summary":{"totalCost":"3.25"}}],
+			"totalDailyCost":[{"timestamp":"2026-11-21T00:00:00Z","value":"1.25"},{"timestamp":"2026-11-20T00:00:00Z","value":"2"}]
+		}`)
+	}))
+	defer server.Close()
+	ds := Datasource{host: server.URL, apiKey: "test-key", client: server.Client()}
+
+	req := &backend.QueryDataRequest{}
+	for _, report := range []string{"dailyCost", "costSummary", "clusterCost", "unsupported"} {
+		req.Queries = append(req.Queries, backend.DataQuery{
+			RefID: report, JSON: []byte(`{"queryType":"` + report + `","useListingPrices":true}`),
+			TimeRange: backend.TimeRange{From: start, To: end},
+		})
+	}
+	response, err := ds.QueryData(context.Background(), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if requests != 1 {
+		t.Fatalf("expected one shared request, got %d", requests)
+	}
+	for report, rows := range map[string]int{"dailyCost": 2, "costSummary": 1, "clusterCost": 1} {
+		result := response.Responses[report]
+		if result.Error != nil || len(result.Frames) != 1 || result.Frames[0].Rows() != rows {
+			t.Fatalf("unexpected %s response: %+v", report, result)
+		}
+	}
+	daily := response.Responses["dailyCost"].Frames[0]
+	if got := daily.Fields[0].At(0).(time.Time); !got.Equal(start) {
+		t.Errorf("first daily bucket = %s, want %s", got, start)
+	}
+	if got := daily.Fields[1].At(0).(*float64); got == nil || *got != 2 {
+		t.Errorf("first daily cost should be 2")
+	}
+	summary := response.Responses["costSummary"].Frames[0]
+	if got := summary.Fields[3].At(0).(*float64); got != nil {
+		t.Errorf("missing storage cost should remain null")
+	}
+	if result := response.Responses["unsupported"]; result.Status != backend.StatusBadRequest {
+		t.Errorf("unsupported report status = %v", result.Status)
+	}
+}

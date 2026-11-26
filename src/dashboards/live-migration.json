@@ -1,0 +1,795 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_CASTAI_RADAR",
+      "label": "Cast AI Radar",
+      "type": "datasource",
+      "pluginId": "castai-radar-datasource",
+      "pluginName": "Cast AI Radar"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "castai-radar-datasource",
+      "name": "Cast AI Radar",
+      "version": "0.1.0"
+    }
+  ],
+  "id": null,
+  "uid": "castai-radar-live-migration",
+  "title": "Cast AI Radar · Live Migration",
+  "description": "Inspect Container Live Migration events and state transitions.",
+  "tags": ["cast-ai", "finops", "kubernetes", "cast-ai-radar"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-30d/d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 20,
+      "title": "Attempted",
+      "type": "stat",
+      "description": "Cluster-wide for the selected time range.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "migrationTotals",
+          "clusterId": "$cluster"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "fields": "/^Attempted$/",
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 21,
+      "title": "Successful",
+      "type": "stat",
+      "description": "Cluster-wide for the selected time range.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "migrationTotals",
+          "clusterId": "$cluster"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "fields": "/^Successful$/",
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 22,
+      "title": "Failed",
+      "type": "stat",
+      "description": "Cluster-wide for the selected time range.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "migrationTotals",
+          "clusterId": "$cluster"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "fields": "/^Failed$/",
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 23,
+      "title": "Disrupted",
+      "type": "stat",
+      "description": "Cluster-wide for the selected time range.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "migrationTotals",
+          "clusterId": "$cluster"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "fields": "/^Disrupted$/",
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 24,
+      "title": "Eligible workloads",
+      "type": "stat",
+      "description": "Cluster-wide. Eligibility reflects the latest reported snapshot.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "migrationTotals",
+          "clusterId": "$cluster"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "fields": "/^Eligible workloads$/",
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 25,
+      "title": "Ineligible workloads",
+      "type": "stat",
+      "description": "Cluster-wide. Eligibility reflects the latest reported snapshot.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "migrationTotals",
+          "clusterId": "$cluster"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "fields": "/^Ineligible workloads$/",
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 26,
+      "title": "Average cold startup",
+      "type": "stat",
+      "description": "Cluster-wide. Eligibility reflects the latest reported snapshot.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "migrationTotals",
+          "clusterId": "$cluster"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "fields": "/^Average cold startup$/",
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 27,
+      "title": "Average warm startup",
+      "type": "stat",
+      "description": "Cluster-wide. Eligibility reflects the latest reported snapshot.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "migrationTotals",
+          "clusterId": "$cluster"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "fields": "/^Average warm startup$/",
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 28,
+      "title": "Startup time saved",
+      "type": "stat",
+      "description": "Cluster-wide. Eligibility reflects the latest reported snapshot.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "migrationTotals",
+          "clusterId": "$cluster"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "fields": "/^Startup time saved$/",
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 29,
+      "title": "Qualifying migrations",
+      "type": "stat",
+      "description": "Cluster-wide. Eligibility reflects the latest reported snapshot.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "migrationTotals",
+          "clusterId": "$cluster"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "fields": "/^Qualifying migrations$/",
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 30,
+      "title": "Daily migration outcomes",
+      "type": "timeseries",
+      "description": "Cluster-wide. Namespace, kind, workload, and status filters scope the event and workload tables below.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "migrationDaily",
+          "clusterId": "$cluster"
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "fillOpacity": 12
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "text",
+      "title": "Container Live Migration",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Select a cluster to see migration activity. An empty table means the report returned no matching migrations for the selected filters and time range."
+      }
+    },
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Migrations by workload",
+      "description": "Select a workload to scope migration events to its namespace, kind, and name.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "migrationWorkloads",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "clusterId": "$cluster",
+          "namespace": "$namespace",
+          "workloadKind": "$kind",
+          "workloadName": "$workload",
+          "migrationStatus": "$status"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "enablePagination": true,
+        "sortBy": [
+          {
+            "displayName": "Migrations",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Workload"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show workload migrations",
+                    "url": "/d/castai-radar-live-migration?from=${__from}&to=${__to}&var-cluster=${cluster:percentencode}&var-namespace=${__data.fields[\"Namespace\"]}&var-kind=${__data.fields[\"Kind\"]}&var-workload=${__value.raw}&var-status=${status:percentencode}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Migration events",
+      "description": "Select a migration ID to load its state transition timeline.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "migrationEvents",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "clusterId": "$cluster",
+          "namespace": "$namespace",
+          "workloadKind": "$kind",
+          "workloadName": "$workload",
+          "migrationStatus": "$status"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "enablePagination": true,
+        "sortBy": [
+          {
+            "displayName": "Started",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Migration ID"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open migration timeline",
+                    "url": "/d/castai-radar-live-migration?from=${__from}&to=${__to}&var-cluster=${cluster:percentencode}&var-namespace=${namespace:percentencode}&var-kind=${kind:percentencode}&var-workload=${workload:percentencode}&var-status=${status:percentencode}&var-migration=${__value.raw}#panel-3"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Migration timeline",
+      "description": "Select a migration from the event table or enter a migration ID. The timeline shows all reported transitions.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "migrationTimeline",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "clusterId": "$cluster",
+          "migrationId": "$migration"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "enablePagination": true,
+        "sortBy": [
+          {
+            "displayName": "Time",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    }
+  ],
+  "editable": true,
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Cast AI dashboards",
+      "tags": ["cast-ai-radar"],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "cluster",
+        "label": "Cluster",
+        "type": "query",
+        "query": "workloadClusters",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "namespace",
+        "label": "Namespace",
+        "type": "query",
+        "query": "migrationNamespaces:$cluster",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 2,
+        "multi": false,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "allValue": "*"
+      },
+      {
+        "name": "kind",
+        "label": "Kind",
+        "type": "query",
+        "query": "migrationKinds:$cluster:$namespace",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 2,
+        "multi": false,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "allValue": "*"
+      },
+      {
+        "name": "workload",
+        "label": "Workload",
+        "type": "query",
+        "query": "migrationWorkloads:$cluster:$namespace:$kind",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 2,
+        "multi": false,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "allValue": "*"
+      },
+      {
+        "name": "status",
+        "label": "Status",
+        "type": "query",
+        "query": "migrationStatuses:$cluster:$namespace:$kind:$workload",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 2,
+        "multi": false,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "allValue": "*"
+      },
+      {
+        "name": "migration",
+        "label": "Migration ID",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      }
+    ]
+  }
+}

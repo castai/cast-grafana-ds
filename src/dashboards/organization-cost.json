@@ -1,0 +1,798 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_CASTAI_RADAR",
+      "label": "Cast AI Radar",
+      "type": "datasource",
+      "pluginId": "castai-radar-datasource",
+      "pluginName": "Cast AI Radar"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "castai-radar-datasource",
+      "name": "Cast AI Radar",
+      "version": "0.1.0"
+    }
+  ],
+  "id": null,
+  "uid": "castai-radar-organization-cost",
+  "title": "Cast AI Radar · Organization Cost",
+  "description": "Kubernetes compute spending and cost drivers across your Cast AI organization.",
+  "tags": ["cast-ai", "finops", "kubernetes", "cast-ai-radar"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-30d/d",
+    "to": "now/d"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Compute cost",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "costSummary",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "/^Compute cost$/",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "CPU cost",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "costSummary",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "/^CPU cost$/",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Memory cost",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "costSummary",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "/^Memory cost$/",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Compute cost over time",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "dailyCost",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "description": "Daily spend for ranges of one day or more. Shorter ranges show the average hourly cost rate in each bucket."
+    },
+    {
+      "id": 29,
+      "title": "Top clusters by compute cost",
+      "type": "timeseries",
+      "description": "Top clusters by spend. Shorter than one day, the series show average hourly cost rates.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "refId": "A",
+          "queryType": "topClusterCost"
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "fillOpacity": 12
+          },
+          "displayName": "${__field.labels.cluster}"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Compute cost by cluster",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "clusterCost",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Compute cost",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cluster ID"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cluster"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Explore WOOP workloads",
+                    "url": "/d/castai-radar-workloads?from=${__from}&to=${__to}&var-cluster=${__data.fields[\"Cluster ID\"]}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Includes the resource and instance lifecycle breakdown for each cluster in the selected range."
+    },
+    {
+      "id": 32,
+      "type": "row",
+      "title": "Cost drivers",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 4,
+          "type": "stat",
+          "title": "Storage cost",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 33,
+            "w": 8,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "costSummary",
+              "datasource": {
+                "type": "castai-radar-datasource",
+                "uid": "${DS_CASTAI_RADAR}"
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "/^Storage cost$/",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 20,
+          "type": "stat",
+          "title": "GPU cost",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "gridPos": {
+            "x": 8,
+            "y": 33,
+            "w": 8,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "costSummary",
+              "datasource": {
+                "type": "castai-radar-datasource",
+                "uid": "${DS_CASTAI_RADAR}"
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "/^GPU cost$/",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 21,
+          "type": "stat",
+          "title": "Spend change vs. prior period",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 33,
+            "w": 8,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "costChange",
+              "datasource": {
+                "type": "castai-radar-datasource",
+                "uid": "${DS_CASTAI_RADAR}"
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "/^Spend change vs. prior period$/",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "N/A"
+            },
+            "overrides": []
+          },
+          "description": "Percentage change in compute spend compared with the preceding period. When Cast AI does not provide a comparison, Grafana uses the preceding range of equal length. A zero or unavailable baseline shows N/A."
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "row",
+      "title": "Purchasing mix",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 22,
+          "type": "stat",
+          "title": "On-demand cost",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 38,
+            "w": 8,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "costSummary",
+              "datasource": {
+                "type": "castai-radar-datasource",
+                "uid": "${DS_CASTAI_RADAR}"
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "/^On-demand cost$/",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 23,
+          "type": "stat",
+          "title": "Spot cost",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "gridPos": {
+            "x": 8,
+            "y": 38,
+            "w": 8,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "costSummary",
+              "datasource": {
+                "type": "castai-radar-datasource",
+                "uid": "${DS_CASTAI_RADAR}"
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "/^Spot cost$/",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 24,
+          "type": "stat",
+          "title": "Spot fallback cost",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 38,
+            "w": 8,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "costSummary",
+              "datasource": {
+                "type": "castai-radar-datasource",
+                "uid": "${DS_CASTAI_RADAR}"
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "/^Spot fallback cost$/",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD"
+            },
+            "overrides": []
+          }
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "type": "row",
+      "title": "Provisioned capacity",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 42,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 25,
+          "type": "stat",
+          "title": "Provisioned CPU",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 43,
+            "w": 6,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "costSummary",
+              "datasource": {
+                "type": "castai-radar-datasource",
+                "uid": "${DS_CASTAI_RADAR}"
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "/^Provisioned CPU$/",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: cores"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 26,
+          "type": "stat",
+          "title": "Provisioned memory",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "gridPos": {
+            "x": 6,
+            "y": 43,
+            "w": 6,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "costSummary",
+              "datasource": {
+                "type": "castai-radar-datasource",
+                "uid": "${DS_CASTAI_RADAR}"
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "/^Provisioned memory$/",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: GiB"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 27,
+          "type": "stat",
+          "title": "Provisioned GPUs",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 43,
+            "w": 6,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "costSummary",
+              "datasource": {
+                "type": "castai-radar-datasource",
+                "uid": "${DS_CASTAI_RADAR}"
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "/^Provisioned GPUs$/",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 28,
+          "type": "stat",
+          "title": "Provisioned storage",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "gridPos": {
+            "x": 18,
+            "y": 43,
+            "w": 6,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "costSummary",
+              "datasource": {
+                "type": "castai-radar-datasource",
+                "uid": "${DS_CASTAI_RADAR}"
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "/^Provisioned storage$/",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: GiB"
+            },
+            "overrides": []
+          }
+        }
+      ]
+    }
+  ],
+  "editable": true,
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Cast AI dashboards",
+      "tags": ["cast-ai-radar"],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_CASTAI_RADAR",
+      "label": "Cast AI Radar",
+      "type": "datasource",
+      "pluginId": "castai-radar-datasource",
+      "pluginName": "Cast AI Radar"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "castai-radar-datasource",
+      "name": "Cast AI Radar",
+      "version": "0.1.0"
+    }
+  ],
+  "id": null,
+  "uid": "castai-radar-event-logs",
+  "title": "Cast AI Radar · Event Logs",
+  "description": "Search Cast AI audit activity by time and cluster.",
+  "tags": ["cast-ai", "finops", "kubernetes", "cast-ai-radar"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-30d/d",
+    "to": "now/d"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Cast AI event logs",
+      "description": "Up to 500 Cast AI audit events matching the filters. Select a shorter time range for high-volume periods.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "queryType": "auditEvents",
+          "clusterId": "$cluster",
+          "namespace": "$eventSearch"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "enablePagination": true
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    }
+  ],
+  "editable": true,
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Cast AI dashboards",
+      "tags": ["cast-ai-radar"],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "cluster",
+        "label": "Cluster",
+        "query": "workloadClusters",
+        "type": "query",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": true,
+        "options": [],
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "allValue": "*"
+      },
+      {
+        "name": "eventSearch",
+        "label": "Search events",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      }
+    ]
+  }
+}

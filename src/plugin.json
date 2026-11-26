@@ -1,0 +1,121 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "datasource",
+  "name": "Cast AI Radar",
+  "id": "castai-radar-datasource",
+  "metrics": true,
+  "backend": true,
+  "executable": "gpx_radar",
+  "info": {
+    "description": "Explore Cast AI Kubernetes spend, savings, allocation, efficiency, and service reliability.",
+    "author": {
+      "name": "Cast AI",
+      "url": "https://cast.ai"
+    },
+    "keywords": ["cast ai", "kubernetes", "finops", "cost"],
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [
+      {
+        "name": "Documentation",
+        "url": "https://docs.cast.ai/docs/organizational-cluster-cost-report"
+      }
+    ],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=13.2.0",
+    "plugins": []
+  },
+  "includes": [
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Organization Cost",
+      "path": "dashboards/organization-cost.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Realized Savings",
+      "path": "dashboards/savings.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Cost Allocation",
+      "path": "dashboards/allocation.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Resource Efficiency",
+      "path": "dashboards/efficiency.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Reliability",
+      "path": "dashboards/reliability.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Workload Optimization",
+      "path": "dashboards/workloads.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Historical Workload Cost",
+      "path": "dashboards/historical-workload.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Live Migration",
+      "path": "dashboards/live-migration.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Network Cost",
+      "path": "dashboards/network-cost.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Estimated Workload Savings",
+      "path": "dashboards/workload-savings.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Allocation Groups",
+      "path": "dashboards/inventory.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Optimization Constraints",
+      "path": "dashboards/optimization-constraints.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Rebalancing",
+      "path": "dashboards/rebalancing.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Event Logs",
+      "path": "dashboards/event-logs.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Nodes",
+      "path": "dashboards/nodes.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Storage Inventory",
+      "path": "dashboards/storage.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "Cast AI Radar · Storage Details",
+      "path": "dashboards/storage-detail.json"
+    }
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_CASTAI_RADAR",
+      "label": "Cast AI Radar",
+      "type": "datasource",
+      "pluginId": "castai-radar-datasource",
+      "pluginName": "Cast AI Radar"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "castai-radar-datasource",
+      "name": "Cast AI Radar",
+      "version": "0.1.0"
+    }
+  ],
+  "id": null,
+  "uid": "castai-radar-historical-workload",
+  "title": "Cast AI Radar · Historical Workload Cost",
+  "description": "Attributed workload cost from Cast Radar for the selected historical identity and time range.",
+  "tags": ["cast-ai", "finops", "kubernetes", "cast-ai-radar"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 10,
+      "title": "Attributed spend",
+      "type": "table",
+      "description": "Browse attributed costs across the selected filters. Select a workload row to open its cost total and trend.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "workloadCostList",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "clusterId": "$cluster",
+          "namespace": "$namespace",
+          "workloadKind": "$kind",
+          "workloadName": "$workload"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "enablePagination": true,
+        "sortBy": [
+          {
+            "displayName": "Total cost",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Workload"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open historical workload cost",
+                    "url": "/d/castai-radar-historical-workload?from=${__from}&to=${__to}&var-cluster=${cluster:percentencode}&var-namespace=${__data.fields[\"Namespace\"]}&var-kind=${__data.fields[\"Kind\"]}&var-workload=${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "title": "Selected workload spend",
+      "type": "stat",
+      "description": "Total attributed cost returned by Cast Radar for the selected workload and range. Select a namespace, kind, and workload to view this panel.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "historicalWorkloadTotal",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "clusterId": "$cluster",
+          "namespace": "$namespace",
+          "workloadName": "$workload",
+          "workloadKind": "$kind"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "fields": "/^Total cost$/",
+          "calcs": ["lastNotNull"],
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Selected workload cost rate",
+      "type": "timeseries",
+      "description": "Average USD per hour by instance lifecycle and storage. The selected workload comes from the WOOP inventory. Select a namespace, kind, and workload to view this panel.",
+      "datasource": {
+        "type": "castai-radar-datasource",
+        "uid": "${DS_CASTAI_RADAR}"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 12,
+        "w": 18,
+        "h": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "historicalWorkloadTrend",
+          "datasource": {
+            "type": "castai-radar-datasource",
+            "uid": "${DS_CASTAI_RADAR}"
+          },
+          "clusterId": "$cluster",
+          "namespace": "$namespace",
+          "workloadName": "$workload",
+          "workloadKind": "$kind"
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    }
+  ],
+  "editable": true,
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Cast AI dashboards",
+      "tags": ["cast-ai-radar"],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "cluster",
+        "label": "Cluster",
+        "type": "query",
+        "query": "workloadClusters",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "namespace",
+        "label": "Namespace",
+        "type": "query",
+        "query": "historicalNamespaces:$cluster",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 2,
+        "multi": false,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "allValue": "*"
+      },
+      {
+        "name": "kind",
+        "label": "Kind",
+        "type": "custom",
+        "query": "Deployment,StatefulSet,DaemonSet,Job,CronJob,ReplicaSet,ReplicationController,Pod,Node,ClickHouseInstallation,Rollout",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [
+          {
+            "text": "Deployment",
+            "value": "Deployment",
+            "selected": false
+          },
+          {
+            "text": "StatefulSet",
+            "value": "StatefulSet",
+            "selected": false
+          },
+          {
+            "text": "DaemonSet",
+            "value": "DaemonSet",
+            "selected": false
+          },
+          {
+            "text": "Job",
+            "value": "Job",
+            "selected": false
+          },
+          {
+            "text": "CronJob",
+            "value": "CronJob",
+            "selected": false
+          },
+          {
+            "text": "ReplicaSet",
+            "value": "ReplicaSet",
+            "selected": false
+          },
+          {
+            "text": "ReplicationController",
+            "value": "ReplicationController",
+            "selected": false
+          },
+          {
+            "text": "Pod",
+            "value": "Pod",
+            "selected": false
+          },
+          {
+            "text": "Node",
+            "value": "Node",
+            "selected": false
+          },
+          {
+            "text": "ClickHouseInstallation",
+            "value": "ClickHouseInstallation",
+            "selected": false
+          },
+          {
+            "text": "Rollout",
+            "value": "Rollout",
+            "selected": false
+          }
+        ],
+        "multi": false,
+        "includeAll": true,
+        "allValue": "*"
+      },
+      {
+        "name": "workload",
+        "label": "Workload",
+        "type": "query",
+        "query": "historicalWorkloads:$cluster:$namespace:$kind",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 2,
+        "multi": false,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "allValue": "*"
+      }
+    ]
+  }
+}
