@@ -42,7 +42,7 @@ func collectOperations[T any](ctx context.Context, d *Datasource, path string, p
 			return result, backend.StatusOK, nil
 		}
 		if seen[cursor] {
-			return nil, backend.StatusBadGateway, fmt.Errorf("Cast AI returned a repeated page")
+			return nil, backend.StatusBadGateway, fmt.Errorf("repeated page from Cast AI")
 		}
 		seen[cursor] = true
 		params.Set(cursorParam, cursor)

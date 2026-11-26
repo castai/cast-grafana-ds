@@ -56,7 +56,7 @@ func (d *Datasource) loadWorkloadCosts(ctx context.Context, cluster, namespace s
 			return report, backend.StatusOK, nil
 		}
 		if seen[page.NextCursor] {
-			return nil, backend.StatusBadGateway, fmt.Errorf("Cast AI returned a repeated workload cost page")
+			return nil, backend.StatusBadGateway, fmt.Errorf("repeated workload cost page from Cast AI")
 		}
 		seen[page.NextCursor] = true
 		params.Set("page.cursor", page.NextCursor)
@@ -95,7 +95,7 @@ func (d *Datasource) loadSingleWorkloadCost(ctx context.Context, cluster, worklo
 		return &workloadCostDetail{}, backend.StatusOK, nil
 	}
 	if w.Namespace == "" || w.Kind == "" || w.Name == "" {
-		return nil, backend.StatusBadGateway, fmt.Errorf("Cast AI did not return a workload name, kind, and namespace")
+		return nil, backend.StatusBadGateway, fmt.Errorf("missing workload name, kind, or namespace in the Cast AI response")
 	}
 	return d.loadHistoricalWorkloadCost(ctx, cluster, w.Namespace, w.Kind, w.Name, span, params)
 }

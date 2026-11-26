@@ -55,7 +55,7 @@ func (d *Datasource) loadIdleDisks(ctx context.Context) (any, backend.Status, er
 			return result, backend.StatusOK, nil
 		}
 		if seen[cursor] {
-			return nil, backend.StatusBadGateway, fmt.Errorf("Cast AI returned a repeated idle disk page")
+			return nil, backend.StatusBadGateway, fmt.Errorf("repeated idle disk page from Cast AI")
 		}
 		seen[cursor] = true
 		params.Set("page.cursor", cursor)

@@ -71,7 +71,7 @@ func (d *Datasource) loadMigrationReport(ctx context.Context, cluster, migration
 			return report, backend.StatusOK, nil
 		}
 		if seen[page.NextPageCursor] {
-			return nil, backend.StatusBadGateway, fmt.Errorf("Cast AI returned a repeated migration page")
+			return nil, backend.StatusBadGateway, fmt.Errorf("repeated migration page from Cast AI")
 		}
 		seen[page.NextPageCursor] = true
 		params.Set("page.cursor", page.NextPageCursor)

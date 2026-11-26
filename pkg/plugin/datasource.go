@@ -118,7 +118,7 @@ func (d *Datasource) fetchWithBody(ctx context.Context, method, path string, par
 	}
 
 	if err := json.NewDecoder(io.LimitReader(res.Body, 32<<20)).Decode(target); err != nil {
-		return backend.StatusBadGateway, fmt.Errorf("Cast AI returned an invalid report response")
+		return backend.StatusBadGateway, fmt.Errorf("invalid report response from Cast AI")
 	}
 	return backend.StatusOK, nil
 }
