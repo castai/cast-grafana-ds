@@ -20,6 +20,7 @@ jobs:
     outputs:
       plugin-id: ${{ steps.metadata.outputs.plugin-id }}
       plugin-version: ${{ steps.metadata.outputs.plugin-version }}
+      archive: ${{ steps.metadata.outputs.archive }}
       has-e2e: ${{ steps.check-for-e2e.outputs.has-e2e }}
       has-backend: ${{ steps.check-for-backend.outputs.has-backend }}
     env:
@@ -115,19 +116,77 @@ jobs:
           ARCHIVE: ${{ steps.metadata.outputs.archive }}
           PLUGIN_ID: ${{ steps.metadata.outputs.plugin-id }}
 
-      - name: Check plugin.json
+      - name: Create source archive
         run: |
-          docker run --pull=always \
-            -v $PWD/${ARCHIVE}:/archive.zip \
-            grafana/plugin-validator-cli -analyzer=metadatavalid /archive.zip
+          git archive --format=tar.gz --output="${PLUGIN_ID}-${PLUGIN_VERSION}-source.tar.gz" HEAD
         env:
-          ARCHIVE: ${{ steps.metadata.outputs.archive }}
+          PLUGIN_ID: ${{ steps.metadata.outputs.plugin-id }}
+          PLUGIN_VERSION: ${{ steps.metadata.outputs.plugin-version }}
 
       - name: Archive Build
         uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.metadata.outputs.plugin-id }}-${{ steps.metadata.outputs.plugin-version }}
           path: ${{ steps.metadata.outputs.plugin-id }}
+          retention-days: 5
+
+      - name: Archive validator inputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: plugin-validator-inputs
+          path: |
+            ${{ steps.metadata.outputs.archive }}
+            ${{ steps.metadata.outputs.plugin-id }}-${{ steps.metadata.outputs.plugin-version }}-source.tar.gz
+          retention-days: 5
+
+  plugin-validator:
+    name: Full plugin validator
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    env:
+      PLUGIN_ARCHIVE: ${{ needs.build.outputs.archive }}
+      SOURCE_ARCHIVE: ${{ needs.build.outputs.plugin-id }}-${{ needs.build.outputs.plugin-version }}-source.tar.gz
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download validator inputs
+        uses: actions/download-artifact@v8
+        with:
+          name: plugin-validator-inputs
+          path: artifacts/validator
+
+      - name: Prepare source archive
+        run: |
+          mkdir -p artifacts/validator/source-review
+          tar -xzf "artifacts/validator/${SOURCE_ARCHIVE}" -C artifacts/validator/source-review
+          sha256sum "artifacts/validator/${PLUGIN_ARCHIVE}" "artifacts/validator/${SOURCE_ARCHIVE}" > artifacts/validator/checksums.sha256
+
+      - name: Run full plugin validator
+        # Initial-review warnings stay visible without making the CI gate fail.
+        run: |
+          set +e
+          docker run --rm --platform=linux/amd64 --pull=always \
+            -v "$PWD/artifacts/validator/${PLUGIN_ARCHIVE}:/archive.zip:ro" \
+            -v "$PWD/artifacts/validator/source-review:/source_code:ro" \
+            grafana/plugin-validator-cli@sha256:e4f6f95d59e6d97574d889a09a5ad7aedf8afcbdff58092ab3409dba85d87e02 \
+            -sourceCodeUri file:///source_code /archive.zip > plugin-validator.log 2>&1
+          status=$?
+          set -e
+          cat plugin-validator.log
+          printf 'validator_exit=%s\n' "$status"
+          exit "$status"
+
+      - name: Archive validator report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: plugin-validator-report
+          path: |
+            plugin-validator.log
+            artifacts/validator/checksums.sha256
           retention-days: 5
 
   resolve-versions:
