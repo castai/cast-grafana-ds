@@ -154,7 +154,7 @@
       "id": 7,
       "title": "Selected workload cost rate",
       "type": "timeseries",
-      "description": "Average USD per hour by instance lifecycle and storage. The selected workload comes from the WOOP inventory. Select a namespace, kind, and workload to view this panel.",
+      "description": "Average USD per hour by instance lifecycle and storage. Select a cluster and a historical namespace, kind, and workload to view this panel.",
       "datasource": {
         "type": "castai-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
