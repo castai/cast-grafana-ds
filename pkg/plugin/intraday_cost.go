@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
+	"github.com/grafana/grafana-plugin-sdk-go/data"
 )
 
 type intradayClusterCost struct {
@@ -136,25 +137,30 @@ schedule:
 	}
 	report := &costReport{Intraday: true}
 	totals := map[time.Time]decimal{}
+	missingSummary := false
 	for index, result := range results {
 		if result.err != nil {
 			return nil, result.status, result.err
 		}
-		if len(result.cost.Items) == 0 || result.cost.Summary == nil {
+		if len(result.cost.Items) == 0 {
 			continue
 		}
 		cluster := roster.Items[index]
-		s := result.cost.Summary
-		summary := costSummary{
-			Total: s.TotalCost, CPU: s.TotalCPUCost, Memory: s.TotalRAMCost, GPU: s.TotalGPUCost, TPU: s.TotalTPUCost, Storage: s.TotalStorageCost,
-			Demand: s.TotalCostOnDemand, Spot: s.TotalCostSpot, Fallback: s.TotalCostSpotFallback,
-			CPUProvisioned: s.AvgCPUCount, MemoryProvisioned: s.AvgRAMGib, GPUProvisioned: s.AvgGPUCount, StorageProvisioned: s.AvgStorageGib,
+		summary := costSummary{}
+		if s := result.cost.Summary; s != nil {
+			summary = costSummary{
+				Total: s.TotalCost, CPU: s.TotalCPUCost, Memory: s.TotalRAMCost, GPU: s.TotalGPUCost, TPU: s.TotalTPUCost, Storage: s.TotalStorageCost,
+				Demand: s.TotalCostOnDemand, Spot: s.TotalCostSpot, Fallback: s.TotalCostSpotFallback,
+				CPUProvisioned: s.AvgCPUCount, MemoryProvisioned: s.AvgRAMGib, GPUProvisioned: s.AvgGPUCount, StorageProvisioned: s.AvgStorageGib,
+			}
+			if report.Summary == nil {
+				report.Summary = &costSummary{}
+			}
+			*report.Summary = addCostSummaries(*report.Summary, summary)
+		} else {
+			missingSummary = true
 		}
 		report.Clusters = append(report.Clusters, clusterCostRow{ID: cluster.ClusterID, Name: names[cluster.ClusterID], Summary: summary})
-		if report.Summary == nil {
-			report.Summary = &costSummary{}
-		}
-		*report.Summary = addCostSummaries(*report.Summary, summary)
 		trend := clusterCostSeries{ClusterID: cluster.ClusterID}
 		for _, item := range result.cost.Items {
 			rate := sumDecimals(item.CostOnDemand, item.CostSpot, item.CostSpotFallback, item.StorageCost)
@@ -166,6 +172,10 @@ schedule:
 	}
 	for timestamp, rate := range totals {
 		report.Daily = append(report.Daily, datedCost{Time: timestamp, Cost: rate})
+	}
+	if missingSummary {
+		report.Summary = nil
+		report.Notices = append(report.Notices, data.Notice{Severity: data.NoticeSeverityWarning, Text: "Some cluster cost summaries are unavailable; organization totals are unknown. Trends contain reported samples."})
 	}
 	sort.SliceStable(report.TopClusters, func(i, j int) bool {
 		totalsByID := func(id string) float64 {

@@ -88,7 +88,7 @@ func workloadListFrame(report workloadList) *data.Frame {
 		data.NewField("Workload", nil, []string{}), data.NewField("Workload ID", nil, []string{}),
 		data.NewField("Namespace", nil, []string{}), data.NewField("Kind", nil, []string{}),
 		data.NewField("Scaling policy", nil, []string{}), data.NewField("Recommendation status", nil, []string{}),
-		data.NewField("Low confidence", nil, []*bool{}), costField("Requested cost per hour"), costField("Recommended cost per hour"))
+		data.NewField("Low confidence", nil, []*bool{}), resourceField("Requested cost per hour", "suffix: USD/h", nil), resourceField("Recommended cost per hour", "suffix: USD/h", nil))
 	for _, w := range report.Workloads {
 		frame.AppendRow(w.Name, w.ID, w.Namespace, w.Kind, w.ScalingPolicyName, w.RecommendationStatus.Type,
 			w.RecommendationStatus.LowConfidence, w.CostsPerHour.Requested, w.CostsPerHour.Recommended)

@@ -17,6 +17,7 @@ type operationsPage[T any] struct {
 	Items                      []T
 	Events                     []T
 	NextCursor, NextPageCursor string
+	Notices                    []data.Notice `json:"-"`
 }
 
 func collectOperations[T any](ctx context.Context, d *Datasource, path string, params url.Values, cursorParam string, limit int) (any, backend.Status, error) {
@@ -77,7 +78,8 @@ func (d *Datasource) loadInventoryNodes(ctx context.Context, cluster string) (an
 	inventory := raw.(*operationsPage[inventoryNode])
 	var pricing struct{ Nodes []nodePrice }
 	if _, err := d.fetch(ctx, http.MethodGet, "/v1/pricing/clusters/"+cluster+"/nodes", nil, &pricing); err != nil {
-		return inventory, backend.StatusOK, nil // Inventory remains useful when pricing is unavailable.
+		inventory.Notices = append(inventory.Notices, data.Notice{Severity: data.NoticeSeverityWarning, Text: "Node prices are unavailable; inventory is shown without current prices."})
+		return inventory, backend.StatusOK, nil
 	}
 	byID := map[string]nodePrice{}
 	for _, price := range pricing.Nodes {
@@ -109,6 +111,9 @@ func inventoryNodesFrame(report operationsPage[inventoryNode]) *data.Frame {
 		data.NewField("Spot", nil, []*bool{}), data.NewField("Unschedulable", nil, []*bool{}), resourceField("Instance price", "suffix: USD/h", nil),
 		resourceField("Allocatable CPU", "suffix: cores", nil), resourceField("Requested CPU", "suffix: cores", nil),
 		resourceField("Allocatable memory", "suffix: GiB", nil), resourceField("Requested memory", "suffix: GiB", nil))
+	if len(report.Notices) > 0 {
+		frame.AppendNotices(report.Notices...)
+	}
 	for _, n := range report.Items {
 		var spot *bool
 		if n.SpotConfig != nil {
