@@ -101,16 +101,39 @@ func (d *Datasource) fetchIntradayCost(ctx context.Context, span time.Duration, 
 	}
 	results := make([]result, len(roster.Items))
 	slots := make(chan struct{}, 3)
+	workerCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
 	var workers sync.WaitGroup
+	var failureOnce sync.Once
+	var firstStatus backend.Status
+	var firstErr error
+schedule:
 	for index, cluster := range roster.Items {
-		slots <- struct{}{}
+		select {
+		case slots <- struct{}{}:
+		case <-workerCtx.Done():
+			break schedule
+		}
 		workers.Go(func() {
 			defer func() { <-slots }()
 			output := &results[index]
-			output.status, output.err = d.fetch(ctx, http.MethodGet, "/v1/cost-reports/clusters/"+url.PathEscape(cluster.ClusterID)+"/cost", params, &output.cost)
+			output.status, output.err = d.fetch(workerCtx, http.MethodGet, "/v1/cost-reports/clusters/"+url.PathEscape(cluster.ClusterID)+"/cost", params, &output.cost)
+			if output.err != nil {
+				failureOnce.Do(func() {
+					firstStatus = output.status
+					firstErr = output.err
+					cancel()
+				})
+			}
 		})
 	}
 	workers.Wait()
+	if firstErr != nil {
+		return nil, firstStatus, firstErr
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, backend.StatusBadGateway, err
+	}
 	report := &costReport{Intraday: true}
 	totals := map[time.Time]decimal{}
 	for index, result := range results {
