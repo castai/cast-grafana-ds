@@ -124,7 +124,12 @@ func (d *Datasource) fetchWithBody(ctx context.Context, method, path string, par
 		return backend.StatusBadGateway, backend.DownstreamErrorf("unexpected HTTP %d from Cast AI", res.StatusCode)
 	}
 
-	if err := json.NewDecoder(io.LimitReader(res.Body, 32<<20)).Decode(target); err != nil {
+	const maxResponseBytes = 32 << 20
+	responseBody, readErr := io.ReadAll(io.LimitReader(res.Body, maxResponseBytes+1))
+	if readErr != nil || len(responseBody) > maxResponseBytes {
+		return backend.StatusBadGateway, backend.DownstreamErrorf("invalid report response from Cast AI")
+	}
+	if err := json.Unmarshal(responseBody, target); err != nil {
 		return backend.StatusBadGateway, backend.DownstreamErrorf("invalid report response from Cast AI")
 	}
 	return backend.StatusOK, nil
