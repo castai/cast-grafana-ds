@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"context"
+	"math"
 	"net/http"
 	"net/url"
 	"sort"
@@ -39,14 +40,43 @@ func sumDecimals(values ...decimal) decimal {
 	return decimal{value: result}
 }
 
-func addCostSummaries(a, b costSummary) costSummary {
-	return costSummary{
-		Total: sumDecimals(a.Total, b.Total), CPU: sumDecimals(a.CPU, b.CPU), Memory: sumDecimals(a.Memory, b.Memory),
-		Storage: sumDecimals(a.Storage, b.Storage), GPU: sumDecimals(a.GPU, b.GPU), TPU: sumDecimals(a.TPU, b.TPU),
-		Demand: sumDecimals(a.Demand, b.Demand), Spot: sumDecimals(a.Spot, b.Spot), Fallback: sumDecimals(a.Fallback, b.Fallback),
-		CPUProvisioned: sumDecimals(a.CPUProvisioned, b.CPUProvisioned), MemoryProvisioned: sumDecimals(a.MemoryProvisioned, b.MemoryProvisioned),
-		GPUProvisioned: sumDecimals(a.GPUProvisioned, b.GPUProvisioned), StorageProvisioned: sumDecimals(a.StorageProvisioned, b.StorageProvisioned),
+func sumCostDecimals(values ...decimal) (decimal, error) {
+	var result *float64
+	for _, value := range values {
+		if value.value == nil {
+			continue
+		}
+		if result == nil {
+			result = new(float64)
+		}
+		*result += *value.value
+		if math.IsNaN(*result) || math.IsInf(*result, 0) {
+			return decimal{}, backend.DownstreamErrorf("invalid aggregated values from Cast AI")
+		}
 	}
+	return decimal{value: result}, nil
+}
+
+func addCostSummaries(a, b costSummary) (costSummary, error) {
+	result := costSummary{}
+	fields := []struct {
+		target *decimal
+		a, b   decimal
+	}{
+		{&result.Total, a.Total, b.Total}, {&result.CPU, a.CPU, b.CPU}, {&result.Memory, a.Memory, b.Memory},
+		{&result.Storage, a.Storage, b.Storage}, {&result.GPU, a.GPU, b.GPU}, {&result.TPU, a.TPU, b.TPU},
+		{&result.Demand, a.Demand, b.Demand}, {&result.Spot, a.Spot, b.Spot}, {&result.Fallback, a.Fallback, b.Fallback},
+		{&result.CPUProvisioned, a.CPUProvisioned, b.CPUProvisioned}, {&result.MemoryProvisioned, a.MemoryProvisioned, b.MemoryProvisioned},
+		{&result.GPUProvisioned, a.GPUProvisioned, b.GPUProvisioned}, {&result.StorageProvisioned, a.StorageProvisioned, b.StorageProvisioned},
+	}
+	for _, field := range fields {
+		value, err := sumCostDecimals(field.a, field.b)
+		if err != nil {
+			return costSummary{}, err
+		}
+		*field.target = value
+	}
+	return result, nil
 }
 
 type intradayCostCache struct {
@@ -156,17 +186,28 @@ schedule:
 			if report.Summary == nil {
 				report.Summary = &costSummary{}
 			}
-			*report.Summary = addCostSummaries(*report.Summary, summary)
+			combined, err := addCostSummaries(*report.Summary, summary)
+			if err != nil {
+				return nil, backend.StatusBadGateway, err
+			}
+			*report.Summary = combined
 		} else {
 			missingSummary = true
 		}
 		report.Clusters = append(report.Clusters, clusterCostRow{ID: cluster.ClusterID, Name: names[cluster.ClusterID], Summary: summary})
 		trend := clusterCostSeries{ClusterID: cluster.ClusterID}
 		for _, item := range result.cost.Items {
-			rate := sumDecimals(item.CostOnDemand, item.CostSpot, item.CostSpotFallback, item.StorageCost)
+			rate, err := sumCostDecimals(item.CostOnDemand, item.CostSpot, item.CostSpotFallback, item.StorageCost)
+			if err != nil {
+				return nil, backend.StatusBadGateway, err
+			}
 			timestamp := item.Timestamp.UTC()
 			trend.Items = append(trend.Items, datedCost{Time: timestamp, Cost: rate})
-			totals[timestamp] = sumDecimals(totals[timestamp], rate)
+			total, err := sumCostDecimals(totals[timestamp], rate)
+			if err != nil {
+				return nil, backend.StatusBadGateway, err
+			}
+			totals[timestamp] = total
 		}
 		report.TopClusters = append(report.TopClusters, trend)
 	}
@@ -194,6 +235,14 @@ schedule:
 	return report, backend.StatusOK, nil
 }
 
+func costPercentChange(current, baseline float64) (float64, error) {
+	change := (current - baseline) / baseline * 100
+	if math.IsNaN(change) || math.IsInf(change, 0) {
+		return 0, backend.DownstreamErrorf("invalid aggregated values from Cast AI")
+	}
+	return change, nil
+}
+
 func (d *Datasource) loadCostChange(ctx context.Context, span time.Duration, params url.Values) (any, backend.Status, error) {
 	start, err := time.Parse(time.RFC3339, params.Get("startTime"))
 	if err != nil {
@@ -219,7 +268,10 @@ func (d *Datasource) loadCostChange(ctx context.Context, span time.Duration, par
 	}
 	summary := *current.Summary
 	baseline := *previous.Total.value
-	change := (*summary.Total.value - baseline) / baseline * 100
+	change, err := costPercentChange(*summary.Total.value, baseline)
+	if err != nil {
+		return nil, backend.StatusBadGateway, err
+	}
 	summary.Change.value = &change
 	current.Summary = &summary
 	return &current, backend.StatusOK, nil

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -113,7 +114,7 @@ func (d *Datasource) fetchWithBody(ctx context.Context, method, path string, par
 
 	res, err := d.client.Do(req)
 	if err != nil {
-		return backend.StatusBadGateway, backend.DownstreamErrorf("could not reach the Cast AI API: %w", err)
+		return backend.StatusBadGateway, backend.DownstreamErrorf("could not reach the Cast AI API: %w", redactTransportError(err))
 	}
 	defer func() { _ = res.Body.Close() }()
 	switch res.StatusCode {
@@ -133,6 +134,14 @@ func (d *Datasource) fetchWithBody(ctx context.Context, method, path string, par
 		return backend.StatusBadGateway, backend.DownstreamErrorf("invalid report response from Cast AI")
 	}
 	return backend.StatusOK, nil
+}
+
+func redactTransportError(err error) error {
+	var requestErr *url.Error
+	if errors.As(err, &requestErr) && requestErr.Err != nil {
+		return requestErr.Err
+	}
+	return err
 }
 
 func castAIErrorSource(err error) backend.ErrorSource {
