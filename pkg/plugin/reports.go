@@ -283,14 +283,14 @@ type efficiencyReport struct {
 }
 
 func cpuFrame(report efficiencyReport) *data.Frame {
-	return efficiencyFrame(report, "CPU efficiency", "cores")
+	return efficiencyFrame(report, "CPU efficiency", "cores", false)
 }
 
 func memoryFrame(report efficiencyReport) *data.Frame {
-	return efficiencyFrame(report, "Memory efficiency", "gbytes")
+	return efficiencyFrame(report, "Memory efficiency", "suffix: GiB", true)
 }
 
-func efficiencyFrame(report efficiencyReport, name, unit string) *data.Frame {
+func efficiencyFrame(report efficiencyReport, name, unit string, memory bool) *data.Frame {
 	sort.SliceStable(report.Items, func(i, j int) bool { return report.Items[i].Time.Before(report.Items[j].Time) })
 	frame := data.NewFrame(name, data.NewField("Time", nil, []time.Time{}))
 	for _, label := range []string{"Provisioned", "Requested", "Used"} {
@@ -300,7 +300,7 @@ func efficiencyFrame(report efficiencyReport, name, unit string) *data.Frame {
 	}
 	for _, row := range report.Items {
 		m := row.CPU
-		if unit == "gbytes" {
+		if memory {
 			m = row.Memory
 		}
 		frame.AppendRow(row.Time, m.Provisioned, m.Requested, m.Used)
