@@ -68,3 +68,43 @@ func TestOrganizationCostQueries(t *testing.T) {
 		t.Errorf("unsupported report status = %v", result.Status)
 	}
 }
+
+func TestNewDatasourceHTTPClient(t *testing.T) {
+	instance, err := NewDatasource(context.Background(), backend.DataSourceInstanceSettings{
+		DecryptedSecureJSONData: map[string]string{"apiKey": "test-key"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ds := instance.(*Datasource)
+	if ds.client.Timeout != 30*time.Second {
+		t.Fatalf("client timeout = %s, want 30s", ds.client.Timeout)
+	}
+	if err := ds.client.CheckRedirect(&http.Request{}, nil); err != http.ErrUseLastResponse {
+		t.Fatalf("redirect error = %v, want %v", err, http.ErrUseLastResponse)
+	}
+
+	followed := false
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/redirect":
+			http.Redirect(w, r, "/report", http.StatusFound)
+		case "/report":
+			followed = true
+			_, _ = io.WriteString(w, `{}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	ds.host = server.URL
+
+	var report map[string]any
+	status, err := ds.fetch(context.Background(), http.MethodGet, "/redirect", nil, &report)
+	if status != backend.StatusBadGateway || err == nil {
+		t.Fatalf("redirect fetch returned status %v and error %v", status, err)
+	}
+	if followed {
+		t.Fatal("client followed redirect")
+	}
+}

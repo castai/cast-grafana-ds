@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
+	"github.com/grafana/grafana-plugin-sdk-go/backend/httpclient"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/instancemgmt"
 	"github.com/grafana/grafana-plugin-sdk-go/data"
 )
@@ -51,16 +52,22 @@ func NewDatasource(_ context.Context, settings backend.DataSourceInstanceSetting
 	if org != "" && !organizationIDPattern.MatchString(org) {
 		return nil, fmt.Errorf("organization ID must be a Cast AI UUID")
 	}
+	client, err := httpclient.New(httpclient.Options{
+		Timeouts: &httpclient.TimeoutOptions{Timeout: 30 * time.Second},
+		ConfigureClient: func(_ httpclient.Options, client *http.Client) {
+			client.CheckRedirect = func(*http.Request, []*http.Request) error {
+				return http.ErrUseLastResponse
+			}
+		},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("could not create HTTP client: %w", err)
+	}
 	return &Datasource{
 		organizationID: org,
 		host:           host,
 		apiKey:         strings.TrimSpace(settings.DecryptedSecureJSONData["apiKey"]),
-		client: &http.Client{
-			Timeout: 30 * time.Second,
-			CheckRedirect: func(*http.Request, []*http.Request) error {
-				return http.ErrUseLastResponse
-			},
-		},
+		client:         client,
 	}, nil
 }
 
