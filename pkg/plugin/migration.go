@@ -43,7 +43,7 @@ type migrationTimeline struct {
 }
 
 func (d *Datasource) loadMigrationReport(ctx context.Context, cluster, migrationID string, filter migrationFilters) (any, backend.Status, error) {
-	org, _, status, err := d.reportOrganization(ctx, false)
+	org, _, _, status, err := d.reportOrganization(ctx, false)
 	if err != nil {
 		return nil, status, err
 	}

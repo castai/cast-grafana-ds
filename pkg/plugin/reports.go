@@ -72,7 +72,7 @@ var reportsByType = map[string]reportDefinition{
 	"clusterReliability":        reportType("clusterReliability", clusterReliabilityFrame),
 }
 
-func (d *Datasource) loadReport(ctx context.Context, family, clusterID, workloadID, namespace string, labels []workloadLabel, span time.Duration, params url.Values) (any, backend.Status, error) {
+func (d *Datasource) loadReport(ctx context.Context, family, clusterID, workloadID, namespace, workloadKind, workloadName string, labels []workloadLabel, span time.Duration, params url.Values) (any, backend.Status, error) {
 	var path string
 	var result any
 	method := http.MethodGet
@@ -100,7 +100,7 @@ func (d *Datasource) loadReport(ctx context.Context, family, clusterID, workload
 		}
 		path, result, params = "/v1/cost-reports/allocation-groups", &operationsPage[inventoryAllocationGroup]{}, filter
 	case "optimizationConstraints":
-		org, _, status, err := d.reportOrganization(ctx, false)
+		org, _, _, status, err := d.reportOrganization(ctx, false)
 		if err != nil {
 			return nil, status, err
 		}
@@ -125,9 +125,9 @@ func (d *Datasource) loadReport(ctx context.Context, family, clusterID, workload
 	case "workloadList":
 		return d.loadWorkloads(ctx, clusterID, namespace, labels)
 	case "workloadSpendChange":
-		return d.loadWorkloadSpendChange(ctx, clusterID, namespace, labels, span, params)
+		return d.loadWorkloadSpendChange(ctx, clusterID, namespace, workloadKind, workloadName, labels, span, params)
 	case "workloadCostList":
-		return d.loadWorkloadCosts(ctx, clusterID, namespace, labels, params)
+		return d.loadWorkloadCosts(ctx, clusterID, namespace, workloadKind, workloadName, labels, params)
 	case "workloadCostDetail":
 		return d.loadSingleWorkloadCost(ctx, clusterID, workloadID, namespace, labels, span, params)
 	case "workloadEvents":
@@ -148,7 +148,7 @@ func (d *Datasource) loadReport(ctx context.Context, family, clusterID, workload
 		params.Del("useListingPrices")
 		path, result = "/v1/cost-reports/clusters/"+clusterID+"/datatransfer-costs/summary", &networkReport{}
 	case "migrationSummary":
-		org, _, status, err := d.reportOrganization(ctx, false)
+		org, _, _, status, err := d.reportOrganization(ctx, false)
 		if err != nil {
 			return nil, status, err
 		}
@@ -161,7 +161,7 @@ func (d *Datasource) loadReport(ctx context.Context, family, clusterID, workload
 		path, result = "/v1/cost-reports/organization/efficiency", &efficiencyReport{}
 		params.Set("stepSeconds", "86400")
 	case "savings", "reliabilityFleet", "clusterReliability":
-		org, clusters, status, err := d.reportOrganization(ctx, family == "reliabilityFleet")
+		org, clusters, notices, status, err := d.reportOrganization(ctx, family == "reliabilityFleet")
 		if err != nil {
 			return nil, status, err
 		}
@@ -189,7 +189,7 @@ func (d *Datasource) loadReport(ctx context.Context, family, clusterID, workload
 					names[cluster.ID] = cluster.Name
 				}
 			}
-			path, result = prefix+"/clusters/reliability-metrics", &fleetReliabilityReport{Names: names}
+			path, result = prefix+"/clusters/reliability-metrics", &fleetReliabilityReport{Names: names, Notices: notices}
 		case "clusterReliability":
 			params.Del("useListingPrices")
 			params.Set("step", reliabilityStep(span))
@@ -209,19 +209,23 @@ type reportCluster struct {
 	OrganizationID string `json:"organizationId"`
 }
 
-func (d *Datasource) reportOrganization(ctx context.Context, needNames bool) (string, []reportCluster, backend.Status, error) {
+func (d *Datasource) reportOrganization(ctx context.Context, needNames bool) (string, []reportCluster, []data.Notice, backend.Status, error) {
 	if d.organizationID != "" && !needNames {
-		return d.organizationID, nil, backend.StatusOK, nil
+		return d.organizationID, nil, nil, backend.StatusOK, nil
 	}
 	var clusters struct {
 		Items []reportCluster `json:"items"`
 	}
 	status, err := d.fetch(ctx, http.MethodGet, "/v1/kubernetes/external-clusters", nil, &clusters)
 	if d.organizationID != "" {
-		return d.organizationID, clusters.Items, backend.StatusOK, nil
+		var notices []data.Notice
+		if needNames && err != nil {
+			notices = append(notices, data.Notice{Severity: data.NoticeSeverityWarning, Text: "Cluster names are unavailable; showing cluster IDs instead."})
+		}
+		return d.organizationID, clusters.Items, notices, backend.StatusOK, nil
 	}
 	if err != nil {
-		return "", nil, status, fmt.Errorf("could not detect the organization. Set Organization ID in the data source settings: %w", err)
+		return "", nil, nil, status, fmt.Errorf("could not detect the organization. Set Organization ID in the data source settings: %w", err)
 	}
 	ids := make(map[string]bool)
 	for _, cluster := range clusters.Items {
@@ -231,10 +235,10 @@ func (d *Datasource) reportOrganization(ctx context.Context, needNames bool) (st
 	}
 	if len(ids) == 1 {
 		for id := range ids {
-			return id, clusters.Items, backend.StatusOK, nil
+			return id, clusters.Items, nil, backend.StatusOK, nil
 		}
 	}
-	return "", nil, backend.StatusBadRequest, fmt.Errorf("set Organization ID in the data source settings to use this report")
+	return "", nil, nil, backend.StatusBadRequest, fmt.Errorf("set Organization ID in the data source settings to use this report")
 }
 
 type allocationReport struct {

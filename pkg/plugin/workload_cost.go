@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
@@ -24,17 +25,25 @@ type workloadCostList struct {
 	}
 }
 
-func (d *Datasource) loadWorkloadCosts(ctx context.Context, cluster, namespace string, labels []workloadLabel, params url.Values) (any, backend.Status, error) {
+func (d *Datasource) loadWorkloadCosts(ctx context.Context, cluster, namespace, workloadKind, workloadName string, labels []workloadLabel, params url.Values) (any, backend.Status, error) {
 	report := &workloadCostList{}
 	path := "/v1/cost-reports/clusters/" + cluster + "/workload-cost-summaries"
 	params.Set("page.limit", "100")
 	filter := struct {
-		Namespaces []string        `json:"namespaces,omitempty"`
-		Labels     []workloadLabel `json:"labels,omitempty"`
-		Operator   string          `json:"labelsOperator,omitempty"`
+		Namespaces    []string        `json:"namespaces,omitempty"`
+		WorkloadTypes []string        `json:"workloadTypes,omitempty"`
+		WorkloadNames []string        `json:"workloadNames,omitempty"`
+		Labels        []workloadLabel `json:"labels,omitempty"`
+		Operator      string          `json:"labelsOperator,omitempty"`
 	}{}
 	if namespace != "" {
 		filter.Namespaces = []string{namespace}
+	}
+	if workloadKind != "" {
+		filter.WorkloadTypes = []string{workloadKind}
+	}
+	if workloadName != "" {
+		filter.WorkloadNames = []string{workloadName}
 	}
 	if len(labels) > 0 {
 		filter.Labels = labels
@@ -61,6 +70,21 @@ func (d *Datasource) loadWorkloadCosts(ctx context.Context, cluster, namespace s
 		seen[page.NextCursor] = true
 		params.Set("page.cursor", page.NextCursor)
 	}
+}
+
+func scopeWorkloadCosts(costs *workloadCostList, namespace, workloadKind, workloadName string) *workloadCostList {
+	if costs == nil {
+		return nil
+	}
+	scoped := &workloadCostList{NextCursor: costs.NextCursor}
+	for _, item := range costs.Items {
+		if (namespace == "" || item.Namespace == namespace) &&
+			(workloadKind == "" || strings.EqualFold(item.WorkloadType, workloadKind)) &&
+			(workloadName == "" || item.WorkloadName == workloadName) {
+			scoped.Items = append(scoped.Items, item)
+		}
+	}
+	return scoped
 }
 
 func workloadCostListFrame(report workloadCostList) *data.Frame {

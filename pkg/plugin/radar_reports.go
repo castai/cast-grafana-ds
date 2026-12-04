@@ -21,6 +21,7 @@ type clusterEfficiencyReport struct {
 	}
 	NextCursor string
 	Names      map[string]string `json:"-"`
+	Notices    []data.Notice     `json:"-"`
 }
 
 func (d *Datasource) loadClusterEfficiency(ctx context.Context, params url.Values) (any, backend.Status, error) {
@@ -43,10 +44,11 @@ func (d *Datasource) loadClusterEfficiency(ctx context.Context, params url.Value
 		seen[page.NextCursor] = true
 		params.Set("page.cursor", page.NextCursor)
 	}
-	_, clusters, status, err := d.reportOrganization(ctx, true)
+	_, clusters, notices, status, err := d.reportOrganization(ctx, true)
 	if err != nil {
 		return nil, status, err
 	}
+	report.Notices = notices
 	report.Names = map[string]string{}
 	for _, cluster := range clusters {
 		report.Names[cluster.ID] = cluster.Name
@@ -57,6 +59,9 @@ func (d *Datasource) loadClusterEfficiency(ctx context.Context, params url.Value
 func clusterEfficiencyFrame(report clusterEfficiencyReport) *data.Frame {
 	frame := data.NewFrame("Cluster overprovisioning", data.NewField("Cluster", nil, []string{}), data.NewField("Cluster ID", nil, []string{}),
 		resourceField("CPU overprovisioned", "percent", nil), resourceField("Memory overprovisioned", "percent", nil), resourceField("Storage overprovisioned", "percent", nil))
+	if len(report.Notices) > 0 {
+		frame.AppendNotices(report.Notices...)
+	}
 	for _, row := range report.Items {
 		name := report.Names[row.ClusterID]
 		if name == "" {
@@ -110,7 +115,8 @@ func networkFrame(report networkReport, title, unit string, values func(networkM
 }
 
 type estimatedWorkloadSavingsReport struct {
-	Items []struct {
+	NextPageCursor string
+	Items          []struct {
 		Namespace, Name, Kind string
 		Savings               struct{ EstimatedCPUSavings, EstimatedMemorySavings, EstimatedTotalSavings, SavingsSharePct *float64 }
 		Usage                 struct{ CPUOriginalRequestedCores, CPURequestedCores, MemoryOriginalRequestedGibs, MemoryRequestedGibs *float64 }
@@ -118,7 +124,7 @@ type estimatedWorkloadSavingsReport struct {
 }
 
 func (d *Datasource) loadEstimatedWorkloadSavings(ctx context.Context, cluster, namespace, kind, name string, params url.Values) (any, backend.Status, error) {
-	org, _, status, err := d.reportOrganization(ctx, false)
+	org, _, _, status, err := d.reportOrganization(ctx, false)
 	if err != nil {
 		return nil, status, err
 	}
@@ -136,8 +142,23 @@ func (d *Datasource) loadEstimatedWorkloadSavings(ctx context.Context, cluster, 
 	params.Set("sort.field", "savings.estimatedTotalSavings")
 	params.Set("sort.order", "DESC")
 	var report estimatedWorkloadSavingsReport
-	status, err = d.fetchWithBody(ctx, http.MethodPost, "/reporting/v1beta/organizations/"+org+"/workloads:runValueRealizationReport", params, bytes.NewReader(body), &report)
-	return &report, status, err
+	seen := map[string]bool{}
+	for {
+		var page estimatedWorkloadSavingsReport
+		status, err = d.fetchWithBody(ctx, http.MethodPost, "/reporting/v1beta/organizations/"+org+"/workloads:runValueRealizationReport", params, bytes.NewReader(body), &page)
+		if err != nil {
+			return nil, status, err
+		}
+		report.Items = append(report.Items, page.Items...)
+		if page.NextPageCursor == "" {
+			return &report, backend.StatusOK, nil
+		}
+		if seen[page.NextPageCursor] {
+			return nil, backend.StatusBadGateway, fmt.Errorf("repeated estimated savings page from Cast AI")
+		}
+		seen[page.NextPageCursor] = true
+		params.Set("page.cursor", page.NextPageCursor)
+	}
 }
 
 func estimatedWorkloadSavingsFrame(report estimatedWorkloadSavingsReport) *data.Frame {

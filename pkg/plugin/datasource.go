@@ -252,7 +252,7 @@ func (d *Datasource) QueryData(ctx context.Context, req *backend.QueryDataReques
 				}
 				fetched.report, fetched.status, fetched.err = d.loadHistoricalWorkloadCost(ctx, key.cluster, key.namespace, key.kind, key.name, key.to.Sub(key.from), reportParams(key.from, key.to, key.listing))
 			} else {
-				fetched.report, fetched.status, fetched.err = d.loadReport(ctx, key.family, key.cluster, key.workload, key.namespace, labels, key.to.Sub(key.from), reportParams(key.from, key.to, key.listing))
+				fetched.report, fetched.status, fetched.err = d.loadReport(ctx, key.family, key.cluster, key.workload, key.namespace, key.kind, key.name, labels, key.to.Sub(key.from), reportParams(key.from, key.to, key.listing))
 			}
 			reports[key] = fetched
 		}
@@ -261,14 +261,8 @@ func (d *Datasource) QueryData(ctx context.Context, req *backend.QueryDataReques
 			continue
 		}
 		report := fetched.report
-		if costs, ok := report.(*workloadCostList); ok && (key.kind != "" || key.name != "") {
-			scoped := &workloadCostList{}
-			for _, item := range costs.Items {
-				if (key.kind == "" || strings.EqualFold(item.WorkloadType, key.kind)) && (key.name == "" || item.WorkloadName == key.name) {
-					scoped.Items = append(scoped.Items, item)
-				}
-			}
-			report = scoped
+		if costs, ok := report.(*workloadCostList); ok {
+			report = scopeWorkloadCosts(costs, key.namespace, key.kind, key.name)
 		}
 		response.Responses[query.RefID] = backend.DataResponse{Frames: data.Frames{definition.frame(report)}}
 	}
@@ -277,7 +271,7 @@ func (d *Datasource) QueryData(ctx context.Context, req *backend.QueryDataReques
 
 func (d *Datasource) CheckHealth(ctx context.Context, _ *backend.CheckHealthRequest) (*backend.CheckHealthResult, error) {
 	end := time.Now().UTC().Truncate(24 * time.Hour)
-	_, _, err := d.loadReport(ctx, "cost", "", "", "", nil, 0, reportParams(end.AddDate(0, 0, -1), end, false))
+	_, _, err := d.loadReport(ctx, "cost", "", "", "", "", "", nil, 0, reportParams(end.AddDate(0, 0, -1), end, false))
 	if err != nil {
 		return &backend.CheckHealthResult{Status: backend.HealthStatusError, Message: err.Error(), ErrorSource: castAIErrorSource(err)}, nil
 	}

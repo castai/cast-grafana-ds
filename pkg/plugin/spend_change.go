@@ -14,7 +14,7 @@ type workloadSpendChange struct {
 	current, previous *workloadCostList
 }
 
-func (d *Datasource) loadWorkloadSpendChange(ctx context.Context, cluster, namespace string, labels []workloadLabel, span time.Duration, params url.Values) (any, backend.Status, error) {
+func (d *Datasource) loadWorkloadSpendChange(ctx context.Context, cluster, namespace, workloadKind, workloadName string, labels []workloadLabel, span time.Duration, params url.Values) (any, backend.Status, error) {
 	start, err := time.Parse(time.RFC3339, params.Get("startTime"))
 	if err != nil || span < time.Second {
 		return nil, backend.StatusBadRequest, errors.New("select a comparison range of at least one second")
@@ -26,15 +26,18 @@ func (d *Datasource) loadWorkloadSpendChange(ctx context.Context, cluster, names
 	if params.Has("useListingPrices") {
 		previousParams.Set("useListingPrices", params.Get("useListingPrices"))
 	}
-	current, status, err := d.loadWorkloadCosts(ctx, cluster, namespace, labels, params)
+	current, status, err := d.loadWorkloadCosts(ctx, cluster, namespace, workloadKind, workloadName, labels, params)
 	if err != nil {
 		return nil, status, err
 	}
-	previous, status, err := d.loadWorkloadCosts(ctx, cluster, namespace, labels, previousParams)
+	previous, status, err := d.loadWorkloadCosts(ctx, cluster, namespace, workloadKind, workloadName, labels, previousParams)
 	if err != nil {
 		return nil, status, err
 	}
-	return &workloadSpendChange{current.(*workloadCostList), previous.(*workloadCostList)}, backend.StatusOK, nil
+	return &workloadSpendChange{
+		current:  scopeWorkloadCosts(current.(*workloadCostList), namespace, workloadKind, workloadName),
+		previous: scopeWorkloadCosts(previous.(*workloadCostList), namespace, workloadKind, workloadName),
+	}, backend.StatusOK, nil
 }
 
 func workloadSpendChangeFrame(report workloadSpendChange) *data.Frame {

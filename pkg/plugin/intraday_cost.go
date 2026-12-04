@@ -113,7 +113,7 @@ func (d *Datasource) fetchIntradayCost(ctx context.Context, span time.Duration, 
 	if err != nil {
 		return nil, status, err
 	}
-	_, clusters, _, _ := d.reportOrganization(ctx, true)
+	_, clusters, notices, _, _ := d.reportOrganization(ctx, true)
 	names := map[string]string{}
 	for _, cluster := range clusters {
 		names[cluster.ID] = cluster.Name
@@ -165,7 +165,7 @@ schedule:
 	if err := ctx.Err(); err != nil {
 		return nil, backend.StatusBadGateway, err
 	}
-	report := &costReport{Intraday: true}
+	report := &costReport{Intraday: true, Notices: notices}
 	totals := map[time.Time]decimal{}
 	missingSummary := false
 	for index, result := range results {
@@ -250,7 +250,7 @@ func (d *Datasource) loadCostChange(ctx context.Context, span time.Duration, par
 	}
 	listing := params.Get("useListingPrices") == "true"
 	previousParams := reportParams(start.Add(-span), start, listing)
-	raw, status, err := d.loadReport(ctx, "cost", "", "", "", nil, span, params)
+	raw, status, err := d.loadReport(ctx, "cost", "", "", "", "", "", nil, span, params)
 	if err != nil {
 		return nil, status, err
 	}
@@ -258,7 +258,7 @@ func (d *Datasource) loadCostChange(ctx context.Context, span time.Duration, par
 	if current.Summary == nil || current.Summary.Total.value == nil || current.Summary.Change.value != nil {
 		return &current, backend.StatusOK, nil
 	}
-	raw, status, err = d.loadReport(ctx, "cost", "", "", "", nil, span, previousParams)
+	raw, status, err = d.loadReport(ctx, "cost", "", "", "", "", "", nil, span, previousParams)
 	if err != nil {
 		return nil, status, err
 	}

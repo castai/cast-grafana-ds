@@ -33,6 +33,7 @@ func collectOperations[T any](ctx context.Context, d *Datasource, path string, p
 		result.Items = append(result.Items, page.Events...)
 		if limit > 0 && len(result.Items) >= limit {
 			result.Items = result.Items[:limit]
+			result.Notices = append(result.Notices, data.Notice{Severity: data.NoticeSeverityWarning, Text: fmt.Sprintf("This report is limited to %d results. Additional matching items may be omitted.", limit)})
 			return result, backend.StatusOK, nil
 		}
 		cursor := page.NextCursor
@@ -178,6 +179,9 @@ func rebalancingFrame(report operationsPage[rebalancingPlan]) *data.Frame {
 	frame := data.NewFrame("Rebalancing plans", textField("Plan ID"), textField("Status"),
 		data.NewField("Created", nil, []*time.Time{}), data.NewField("Triggered", nil, []*time.Time{}), data.NewField("Finished", nil, []*time.Time{}),
 		data.NewField("Selected nodes", nil, []int64{}), textField("Schedule ID"))
+	if len(report.Notices) > 0 {
+		frame.AppendNotices(report.Notices...)
+	}
 	for _, row := range report.Items {
 		frame.AppendRow(row.RebalancingPlanID, row.Status, row.CreatedAt, row.TriggeredAt, row.FinishedAt, int64(len(row.RebalancingNodeIDs)), row.ScheduleID)
 	}
@@ -196,6 +200,9 @@ func auditEventsFrame(report operationsPage[auditEvent]) *data.Frame {
 	})
 	frame := data.NewFrame("Cast AI event logs", data.NewField("Time", nil, []*time.Time{}), textField("Severity"), textField("Domain"), textField("Action"),
 		textField("Resource"), textField("Description"), textField("Source"), textField("Cluster ID"), textField("Event ID"))
+	if len(report.Notices) > 0 {
+		frame.AppendNotices(report.Notices...)
+	}
 	for _, e := range report.Items {
 		frame.AppendRow(e.OccurredAt, e.EventSeverityText, e.EventDomainText, e.EventActionText, e.EventResourceText, e.Description, e.SourceService, e.ClusterID, e.EventID)
 	}
