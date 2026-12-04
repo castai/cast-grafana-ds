@@ -8,8 +8,9 @@ import (
 )
 
 type fleetReliabilityReport struct {
-	Names map[string]string `json:"-"`
-	Items []struct {
+	Names   map[string]string `json:"-"`
+	Notices []data.Notice     `json:"-"`
+	Items   []struct {
 		ClusterID string   `json:"clusterId"`
 		Requests  *float64 `json:"requestRate"`
 		Errors    *float64 `json:"errorRate"`
@@ -24,6 +25,9 @@ func fleetReliabilityFrame(report fleetReliabilityReport) *data.Frame {
 		data.NewField("Cluster", nil, []string{}),
 		data.NewField("Cluster ID", nil, []string{}),
 	)
+	if len(report.Notices) > 0 {
+		frame.AppendNotices(report.Notices...)
+	}
 	appendReliabilityFields(frame)
 	for _, row := range report.Items {
 		name := report.Names[row.ClusterID]
@@ -55,7 +59,7 @@ type clusterReliabilityReport struct {
 func clusterReliabilityFrame(report clusterReliabilityReport) *data.Frame {
 	frame := data.NewFrame("Cluster reliability", data.NewField("Time", nil, []time.Time{}))
 	appendReliabilityFields(frame)
-	if report.NoDataReason == "NO_DATA_REASON_MISSING_RELIABILITY_METRICS" {
+	if report.NoDataReason == "NO_DATA_REASON_MISSING_RELIABILITY_METRICS" || report.NoDataReason == "NoDataReasonMissingReliabilityMetrics" {
 		frame.AppendNotices(data.Notice{Severity: data.NoticeSeverityInfo, Text: "Enable Cast AI Reliability Metrics on this cluster to see traffic, errors, and latency."})
 	}
 	// Metrics can omit different buckets. Join by timestamp and keep missing samples null.

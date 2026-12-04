@@ -17,6 +17,7 @@ type operationsPage[T any] struct {
 	Items                      []T
 	Events                     []T
 	NextCursor, NextPageCursor string
+	Notices                    []data.Notice `json:"-"`
 }
 
 func collectOperations[T any](ctx context.Context, d *Datasource, path string, params url.Values, cursorParam string, limit int) (any, backend.Status, error) {
@@ -32,6 +33,7 @@ func collectOperations[T any](ctx context.Context, d *Datasource, path string, p
 		result.Items = append(result.Items, page.Events...)
 		if limit > 0 && len(result.Items) >= limit {
 			result.Items = result.Items[:limit]
+			result.Notices = append(result.Notices, data.Notice{Severity: data.NoticeSeverityWarning, Text: fmt.Sprintf("This report is limited to %d results. Additional matching items may be omitted.", limit)})
 			return result, backend.StatusOK, nil
 		}
 		cursor := page.NextCursor
@@ -77,7 +79,8 @@ func (d *Datasource) loadInventoryNodes(ctx context.Context, cluster string) (an
 	inventory := raw.(*operationsPage[inventoryNode])
 	var pricing struct{ Nodes []nodePrice }
 	if _, err := d.fetch(ctx, http.MethodGet, "/v1/pricing/clusters/"+cluster+"/nodes", nil, &pricing); err != nil {
-		return inventory, backend.StatusOK, nil // Inventory remains useful when pricing is unavailable.
+		inventory.Notices = append(inventory.Notices, data.Notice{Severity: data.NoticeSeverityWarning, Text: "Node prices are unavailable; inventory is shown without current prices."})
+		return inventory, backend.StatusOK, nil
 	}
 	byID := map[string]nodePrice{}
 	for _, price := range pricing.Nodes {
@@ -109,6 +112,9 @@ func inventoryNodesFrame(report operationsPage[inventoryNode]) *data.Frame {
 		data.NewField("Spot", nil, []*bool{}), data.NewField("Unschedulable", nil, []*bool{}), resourceField("Instance price", "suffix: USD/h", nil),
 		resourceField("Allocatable CPU", "suffix: cores", nil), resourceField("Requested CPU", "suffix: cores", nil),
 		resourceField("Allocatable memory", "suffix: GiB", nil), resourceField("Requested memory", "suffix: GiB", nil))
+	if len(report.Notices) > 0 {
+		frame.AppendNotices(report.Notices...)
+	}
 	for _, n := range report.Items {
 		var spot *bool
 		if n.SpotConfig != nil {
@@ -173,6 +179,9 @@ func rebalancingFrame(report operationsPage[rebalancingPlan]) *data.Frame {
 	frame := data.NewFrame("Rebalancing plans", textField("Plan ID"), textField("Status"),
 		data.NewField("Created", nil, []*time.Time{}), data.NewField("Triggered", nil, []*time.Time{}), data.NewField("Finished", nil, []*time.Time{}),
 		data.NewField("Selected nodes", nil, []int64{}), textField("Schedule ID"))
+	if len(report.Notices) > 0 {
+		frame.AppendNotices(report.Notices...)
+	}
 	for _, row := range report.Items {
 		frame.AppendRow(row.RebalancingPlanID, row.Status, row.CreatedAt, row.TriggeredAt, row.FinishedAt, int64(len(row.RebalancingNodeIDs)), row.ScheduleID)
 	}
@@ -191,6 +200,9 @@ func auditEventsFrame(report operationsPage[auditEvent]) *data.Frame {
 	})
 	frame := data.NewFrame("Cast AI event logs", data.NewField("Time", nil, []*time.Time{}), textField("Severity"), textField("Domain"), textField("Action"),
 		textField("Resource"), textField("Description"), textField("Source"), textField("Cluster ID"), textField("Event ID"))
+	if len(report.Notices) > 0 {
+		frame.AppendNotices(report.Notices...)
+	}
 	for _, e := range report.Items {
 		frame.AppendRow(e.OccurredAt, e.EventSeverityText, e.EventDomainText, e.EventActionText, e.EventResourceText, e.Description, e.SourceService, e.ClusterID, e.EventID)
 	}

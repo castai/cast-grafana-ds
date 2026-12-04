@@ -73,7 +73,8 @@ type costReport struct {
 	TopClusters []clusterCostSeries `json:"topClustersCost"`
 	Summary     *costSummary
 	Clusters    []clusterCostRow
-	Daily       []datedCost `json:"totalDailyCost"`
+	Daily       []datedCost   `json:"totalDailyCost"`
+	Notices     []data.Notice `json:"-"`
 }
 
 func costTrendField(report costReport, labels data.Labels) *data.Field {
@@ -83,12 +84,20 @@ func costTrendField(report costReport, labels data.Labels) *data.Field {
 	return resourceField("Compute cost", "currencyUSD", labels)
 }
 
+func newCostFrame(report costReport, name string, fields ...*data.Field) *data.Frame {
+	frame := data.NewFrame(name, fields...)
+	if len(report.Notices) > 0 {
+		frame.AppendNotices(report.Notices...)
+	}
+	return frame
+}
+
 func dailyCostFrame(report costReport) *data.Frame {
 	report.Daily = append([]datedCost(nil), report.Daily...)
 	sort.SliceStable(report.Daily, func(i, j int) bool {
 		return report.Daily[i].Time.Before(report.Daily[j].Time)
 	})
-	frame := data.NewFrame("Daily compute cost",
+	frame := newCostFrame(report, "Daily compute cost",
 		data.NewField("Time", nil, []time.Time{}),
 		costTrendField(report, nil),
 	)
@@ -99,7 +108,7 @@ func dailyCostFrame(report costReport) *data.Frame {
 }
 
 func costSummaryFrame(report costReport) *data.Frame {
-	frame := data.NewFrame("Organization cost", costFields()...)
+	frame := newCostFrame(report, "Organization cost", costFields()...)
 	if report.Summary != nil {
 		frame.AppendRow(report.Summary.values()...)
 	}
@@ -111,7 +120,7 @@ func clusterCostFrame(report costReport) *data.Frame {
 		data.NewField("Cluster", nil, []string{}),
 		data.NewField("Cluster ID", nil, []string{}),
 	}
-	frame := data.NewFrame("Cost by cluster", append(fields, costFields()...)...)
+	frame := newCostFrame(report, "Cost by cluster", append(fields, costFields()...)...)
 	for _, cluster := range report.Clusters {
 		name := cluster.Name
 		if name == "" {
@@ -151,7 +160,7 @@ func topClusterCostFrame(report costReport) *data.Frame {
 	for _, cluster := range report.Clusters {
 		names[cluster.ID] = cluster.Name
 	}
-	frame := data.NewFrame("Top cluster spend", data.NewField("Time", nil, []time.Time{}))
+	frame := newCostFrame(report, "Top cluster spend", data.NewField("Time", nil, []time.Time{}))
 	dates := map[time.Time]bool{}
 	series := make([]map[time.Time]*float64, 0, len(report.TopClusters))
 	for _, cluster := range report.TopClusters {
