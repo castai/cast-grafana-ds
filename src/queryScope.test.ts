@@ -65,13 +65,17 @@ test.each(newlyClusterScopedReports)('%s requires one cluster UUID', (queryType)
   expect(DataSource.prototype.filterQuery(query(queryType, { clusterId: clusterA }))).toBe(true);
 });
 
-test.each(['inventoryAllocationGroups', 'auditEvents'] as Report[])('%s allows an absent cluster but rejects an invalid one', (queryType) => {
+test.each(['allocationCost', 'savingsSummary', 'dailySavings', 'inventoryAllocationGroups', 'auditEvents'] as Report[])('%s allows an absent cluster but rejects an invalid one', (queryType) => {
   expect(isReportQueryValid(query(queryType))).toBe(true);
   expect(isReportQueryValid(query(queryType, { clusterId: 'cluster-a,cluster-b' }))).toBe(false);
   expect(isReportQueryValid(query(queryType, { clusterId: clusterA }))).toBe(true);
 });
 
-test.each(['inventoryAllocationGroups', 'auditEvents'] as Report[])('%s rejects multi cluster values', (queryType) => {
+test.each(['savingsSummary', 'dailySavings'] as Report[])('%s exposes optional cluster filtering', (queryType) => {
+  expect(reportDefinitions[queryType]).toMatchObject({ fields: ['clusterId'], cluster: 'optional' });
+});
+
+test.each(['allocationCost', 'savingsSummary', 'dailySavings', 'inventoryAllocationGroups', 'auditEvents'] as Report[])('%s rejects multi cluster values', (queryType) => {
   mockTemplate({ $cluster: [clusterA, clusterB] });
   expect(isReportQueryValid(query(queryType, { clusterId: '$cluster' }))).toBe(false);
 });

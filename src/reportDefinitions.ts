@@ -110,16 +110,22 @@ export const reportDefinitions: Record<Report, ReportDefinition> = {
   savingsSummary: {
     label: 'Savings summary',
     group: 'Savings',
+    fields: ['clusterId'],
+    cluster: 'optional',
     useListingPrices: true,
   },
   dailySavings: {
     label: 'Daily savings',
     group: 'Savings',
+    fields: ['clusterId'],
+    cluster: 'optional',
     useListingPrices: true,
   },
   allocationCost: {
     label: 'Cost by allocation group',
     group: 'Allocation',
+    fields: ['clusterId'],
+    cluster: 'optional',
     useListingPrices: true,
   },
   cpuEfficiency: {

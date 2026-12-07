@@ -196,7 +196,7 @@ func (d *Datasource) QueryData(ctx context.Context, req *backend.QueryDataReques
 			response.Responses[query.RefID] = backend.ErrDataResponseWithSource(backend.StatusBadRequest, backend.ErrorSourcePlugin, "Select a valid time range")
 			continue
 		}
-		if (definition.family == "savings" || definition.family == "auditEvents" || definition.family == "inventoryAllocationGroups") && model.ClusterID != "" && !organizationIDPattern.MatchString(model.ClusterID) {
+		if (definition.family == "savings" || definition.family == "allocation" || definition.family == "auditEvents" || definition.family == "inventoryAllocationGroups") && model.ClusterID != "" && !organizationIDPattern.MatchString(model.ClusterID) {
 			response.Responses[query.RefID] = backend.ErrDataResponseWithSource(backend.StatusBadRequest, backend.ErrorSourcePlugin, "Select a Cast AI cluster")
 			continue
 		}

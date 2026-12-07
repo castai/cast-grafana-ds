@@ -156,6 +156,9 @@ func (d *Datasource) loadReport(ctx context.Context, family, clusterID, workload
 		params.Set("step", "ONE_DAY")
 		path, result = "/reporting/v1beta/organizations/"+org+"/clusters/"+clusterID+"/container-live-migrations-summary", &migrationSummaryReport{}
 	case "allocation":
+		if clusterID != "" {
+			params.Set("clusterIds", clusterID)
+		}
 		path, result = "/v1/cost-reports/allocation-group-summaries", &allocationReport{}
 	case "efficiency":
 		path, result = "/v1/cost-reports/organization/efficiency", &efficiencyReport{}

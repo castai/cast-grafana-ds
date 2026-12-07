@@ -69,6 +69,60 @@ func TestOrganizationCostQueries(t *testing.T) {
 	}
 }
 
+func TestAllocationCostClusterFilter(t *testing.T) {
+	start := time.Date(2026, 11, 20, 0, 0, 0, 0, time.UTC)
+	end := start.AddDate(0, 0, 2)
+	const clusterID = "11111111-1111-1111-1111-111111111111"
+	for _, test := range []struct {
+		name          string
+		clusterID     string
+		wantClusterID string
+	}{
+		{name: "all clusters"},
+		{name: "selected cluster", clusterID: clusterID, wantClusterID: clusterID},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			requests := 0
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				requests++
+				if r.Method != http.MethodGet || r.URL.Path != "/v1/cost-reports/allocation-group-summaries" {
+					t.Errorf("unexpected allocation request: %s %s", r.Method, r.URL.Path)
+				}
+				query := r.URL.Query()
+				clusterIDs, present := query["clusterIds"]
+				if test.wantClusterID == "" && present {
+					t.Errorf("clusterIds should be absent for all clusters: %v", query)
+				}
+				if test.wantClusterID != "" && (len(clusterIDs) != 1 || clusterIDs[0] != test.wantClusterID) {
+					t.Errorf("clusterIds = %v, want [%s]", clusterIDs, test.wantClusterID)
+				}
+				if query.Get("startTime") != start.Format(time.RFC3339) || query.Get("endTime") != end.Format(time.RFC3339) {
+					t.Errorf("unexpected report time range: %v", query)
+				}
+				_, _ = io.WriteString(w, `{"items":[{"groupId":"group-1","groupName":"database","summary":{"totalCostOnDemand":"12.5","totalCostSpot":"3.25","totalCostSpotFallback":"1.5","workloadCount":"7"}}]}`)
+			}))
+			defer server.Close()
+			ds := Datasource{host: server.URL, apiKey: "test-key", client: server.Client()}
+			response, err := ds.QueryData(context.Background(), &backend.QueryDataRequest{Queries: []backend.DataQuery{{
+				RefID:     "A",
+				JSON:      []byte(`{"queryType":"allocationCost","clusterId":"` + test.clusterID + `"}`),
+				TimeRange: backend.TimeRange{From: start, To: end},
+			}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result := response.Responses["A"]
+			if result.Error != nil || requests != 1 || len(result.Frames) != 1 || result.Frames[0].Rows() != 1 {
+				t.Fatalf("unexpected allocation response: %+v, requests = %d", result, requests)
+			}
+			frame := result.Frames[0]
+			if frame.Fields[0].At(0) != "database" || *frame.Fields[2].At(0).(*float64) != 12.5 || *frame.Fields[5].At(0).(*float64) != 7 {
+				t.Error("allocation response did not preserve the API group costs and workload count")
+			}
+		})
+	}
+}
+
 func TestNewDatasourceHTTPClient(t *testing.T) {
 	instance, err := NewDatasource(context.Background(), backend.DataSourceInstanceSettings{
 		DecryptedSecureJSONData: map[string]string{"apiKey": "test-key"},
