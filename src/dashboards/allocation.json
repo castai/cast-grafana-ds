@@ -47,6 +47,7 @@
         {
           "refId": "A",
           "queryType": "allocationCost",
+          "clusterId": "$cluster",
           "datasource": {
             "type": "castai-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
@@ -107,5 +108,29 @@
       "keepTime": true,
       "targetBlank": false
     }
-  ]
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "cluster",
+        "label": "Cluster",
+        "query": "workloadClusters",
+        "type": "query",
+        "datasource": {
+          "type": "castai-radar-datasource",
+          "uid": "${DS_CASTAI_RADAR}"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": true,
+        "options": [],
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "allValue": "*"
+      }
+    ]
+  }
 }

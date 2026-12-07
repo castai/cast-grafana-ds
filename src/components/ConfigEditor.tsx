@@ -57,7 +57,7 @@ export function ConfigEditor({
         <Input
           id={orgId}
           width={40}
-          placeholder="Auto-detect from clusters"
+          placeholder="Auto-detect organization ID"
           value={options.jsonData.organizationId ?? ''}
           onChange={({ target }) =>
             onOptionsChange({ ...options, jsonData: { ...options.jsonData, organizationId: target.value } })

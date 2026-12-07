@@ -84,7 +84,7 @@ func (d *Datasource) loadStorageDetail(ctx context.Context, cluster, kind, name,
 		}
 		report := idleDiskReport{}
 		for _, disk := range raw.(*idleDiskReport).IdleDisks {
-			if disk.Name == name && disk.Region == region && disk.Zone == zone {
+			if disk.Name == name && (region == "" || disk.Region == region) && (zone == "" || disk.Zone == zone) {
 				report.IdleDisks = append(report.IdleDisks, disk)
 			}
 		}

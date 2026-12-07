@@ -361,7 +361,7 @@
       "id": 28,
       "title": "Startup time saved",
       "type": "stat",
-      "description": "Cluster-wide. Eligibility reflects the latest reported snapshot.",
+      "description": "Cluster-wide. Startup time saved reported for qualifying migrations.",
       "datasource": {
         "type": "castai-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
@@ -402,7 +402,7 @@
       "id": 29,
       "title": "Qualifying migrations",
       "type": "stat",
-      "description": "Cluster-wide. Eligibility reflects the latest reported snapshot.",
+      "description": "Cluster-wide. Number of qualifying migrations reported by Cast AI.",
       "datasource": {
         "type": "castai-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
