@@ -23,7 +23,24 @@
         "url": "https://docs.cast.ai/docs/organizational-cluster-cost-report"
       }
     ],
-    "screenshots": [],
+    "screenshots": [
+      {
+        "name": "Organization Cost",
+        "path": "img/screenshots/organization-cost.png"
+      },
+      {
+        "name": "Resource Efficiency",
+        "path": "img/screenshots/resource-efficiency.png"
+      },
+      {
+        "name": "Workload Optimization",
+        "path": "img/screenshots/workload-optimization.png"
+      },
+      {
+        "name": "Network Cost",
+        "path": "img/screenshots/network-cost.png"
+      }
+    ],
     "version": "%VERSION%",
     "updated": "%TODAY%"
   },
