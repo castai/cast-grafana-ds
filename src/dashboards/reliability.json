@@ -4,14 +4,14 @@
       "name": "DS_CASTAI_RADAR",
       "label": "Cast AI Radar",
       "type": "datasource",
-      "pluginId": "castai-radar-datasource",
+      "pluginId": "largefish978-radar-datasource",
       "pluginName": "Cast AI Radar"
     }
   ],
   "__requires": [
     {
       "type": "datasource",
-      "id": "castai-radar-datasource",
+      "id": "largefish978-radar-datasource",
       "name": "Cast AI Radar",
       "version": "0.1.0"
     }
@@ -51,7 +51,7 @@
       "title": "Reliability by cluster",
       "description": "Clusters with reliability data for the selected period. Error percentage divides errors per second by requests per second.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -65,7 +65,7 @@
           "refId": "A",
           "queryType": "reliabilityFleet",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           }
         }
@@ -132,7 +132,7 @@
       "title": "Request and error throughput",
       "description": "Requests and failed requests per second for the selected cluster.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -146,7 +146,7 @@
           "refId": "A",
           "queryType": "clusterReliability",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster"
@@ -244,7 +244,7 @@
       "title": "Error percentage",
       "description": "Errors divided by requests within each time bucket. No traffic produces a gap.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -258,7 +258,7 @@
           "refId": "A",
           "queryType": "clusterReliability",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster"
@@ -372,7 +372,7 @@
       "title": "Response latency",
       "description": "P50, P95, and P99 reported by Cast AI for the selected cluster. Percentiles are not averaged across clusters.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -386,7 +386,7 @@
           "refId": "A",
           "queryType": "clusterReliability",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster"
@@ -490,7 +490,7 @@
         "label": "Cluster",
         "type": "query",
         "datasource": {
-          "type": "castai-radar-datasource",
+          "type": "largefish978-radar-datasource",
           "uid": "${DS_CASTAI_RADAR}"
         },
         "query": "reliabilityClusters",

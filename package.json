@@ -1,5 +1,5 @@
 {
-  "name": "castai-radar-datasource",
+  "name": "largefish978-radar-datasource",
   "version": "0.1.0",
   "scripts": {
     "build": "webpack -c ./.config/webpack/webpack.config.ts --env production",

@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
   "type": "datasource",
   "name": "Cast AI Radar",
-  "id": "castai-radar-datasource",
+  "id": "largefish978-radar-datasource",
   "metrics": true,
   "backend": true,
   "executable": "gpx_radar",

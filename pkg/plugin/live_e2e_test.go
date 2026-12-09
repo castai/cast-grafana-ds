@@ -691,7 +691,7 @@ func executeLiveQuery(ctx context.Context, datasource *liveDatasource, cfg liveC
 	queryContext, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	response, err := datasource.handler.QueryData(queryContext, &backend.QueryDataRequest{
-		PluginContext: backend.PluginContext{PluginID: "castai-radar-datasource"},
+		PluginContext: backend.PluginContext{PluginID: "largefish978-radar-datasource"},
 		Queries: []backend.DataQuery{{
 			RefID:         "A",
 			QueryType:     query.report.name,

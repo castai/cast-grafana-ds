@@ -4,14 +4,14 @@
       "name": "DS_CASTAI_RADAR",
       "label": "Cast AI Radar",
       "type": "datasource",
-      "pluginId": "castai-radar-datasource",
+      "pluginId": "largefish978-radar-datasource",
       "pluginName": "Cast AI Radar"
     }
   ],
   "__requires": [
     {
       "type": "datasource",
-      "id": "castai-radar-datasource",
+      "id": "largefish978-radar-datasource",
       "name": "Cast AI Radar",
       "version": "0.1.0"
     }
@@ -51,7 +51,7 @@
       "type": "table",
       "description": "Compares the selected period with the immediately preceding period of equal length. Costs cover attributed workloads. Idle and shared costs can contribute to cluster spend.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -65,7 +65,7 @@
           "refId": "A",
           "queryType": "workloadSpendChange",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster",
@@ -112,7 +112,7 @@
       "type": "table",
       "description": "Cast Radar cost allocation for the selected range, ranked by total cost. Workloads can appear here even if they are no longer in WOOP.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -126,7 +126,7 @@
           "refId": "A",
           "queryType": "workloadCostList",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster",
@@ -173,7 +173,7 @@
       "type": "stat",
       "description": "Total attributed cost returned by Cast Radar for the selected workload and range.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -187,7 +187,7 @@
           "refId": "A",
           "queryType": "workloadCostSummary",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster",
@@ -216,7 +216,7 @@
       "type": "timeseries",
       "description": "Average USD per hour by instance lifecycle and storage. The selected workload comes from the WOOP inventory.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -230,7 +230,7 @@
           "refId": "A",
           "queryType": "workloadCostTrend",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster",
@@ -259,7 +259,7 @@
       "title": "Workloads in this cluster",
       "description": "Current WOOP state and estimated hourly request costs. Open a workload to inspect its containers.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -273,7 +273,7 @@
           "refId": "A",
           "queryType": "workloadList",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster",
@@ -326,7 +326,7 @@
       "title": "Container request recommendations",
       "description": "Current requested and recommended resources per container. Missing recommendations are left blank.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -340,7 +340,7 @@
           "refId": "A",
           "queryType": "workloadRecommendations",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster",
@@ -364,7 +364,7 @@
       "title": "CPU usage, requests, and recommendations",
       "description": "WOOP history in CPU cores, broken down by container.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -378,7 +378,7 @@
           "refId": "A",
           "queryType": "workloadCPU",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster",
@@ -412,7 +412,7 @@
       "title": "Memory usage, requests, and recommendations",
       "description": "WOOP history in GiB, broken down by container.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -426,7 +426,7 @@
           "refId": "A",
           "queryType": "workloadMemory",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster",
@@ -460,7 +460,7 @@
       "title": "WOOP workload events",
       "description": "Workload autoscaling events in the selected time range.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -474,7 +474,7 @@
           "refId": "A",
           "queryType": "workloadEvents",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster",
@@ -518,7 +518,7 @@
         "label": "Cluster",
         "type": "query",
         "datasource": {
-          "type": "castai-radar-datasource",
+          "type": "largefish978-radar-datasource",
           "uid": "${DS_CASTAI_RADAR}"
         },
         "query": "workloadClusters",
@@ -533,7 +533,7 @@
         "label": "Namespace",
         "type": "query",
         "datasource": {
-          "type": "castai-radar-datasource",
+          "type": "largefish978-radar-datasource",
           "uid": "${DS_CASTAI_RADAR}"
         },
         "query": "namespaces:$cluster",
@@ -564,7 +564,7 @@
         "label": "Workload",
         "type": "query",
         "datasource": {
-          "type": "castai-radar-datasource",
+          "type": "largefish978-radar-datasource",
           "uid": "${DS_CASTAI_RADAR}"
         },
         "query": "workloads:$cluster:$namespace:$labels",

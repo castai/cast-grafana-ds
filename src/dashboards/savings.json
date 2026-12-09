@@ -4,14 +4,14 @@
       "name": "DS_CASTAI_RADAR",
       "label": "Cast AI Radar",
       "type": "datasource",
-      "pluginId": "castai-radar-datasource",
+      "pluginId": "largefish978-radar-datasource",
       "pluginName": "Cast AI Radar"
     }
   ],
   "__requires": [
     {
       "type": "datasource",
-      "id": "castai-radar-datasource",
+      "id": "largefish978-radar-datasource",
       "name": "Cast AI Radar",
       "version": "0.1.0"
     }
@@ -34,7 +34,7 @@
       "type": "stat",
       "title": "Actual cost",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -48,7 +48,7 @@
           "refId": "A",
           "queryType": "savingsSummary",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster"
@@ -77,7 +77,7 @@
       "type": "stat",
       "title": "Baseline cost",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -91,7 +91,7 @@
           "refId": "A",
           "queryType": "savingsSummary",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster"
@@ -120,7 +120,7 @@
       "type": "stat",
       "title": "Reported autoscaler savings",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -134,7 +134,7 @@
           "refId": "A",
           "queryType": "savingsSummary",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster"
@@ -163,7 +163,7 @@
       "type": "stat",
       "title": "Hibernation savings",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -177,7 +177,7 @@
           "refId": "A",
           "queryType": "savingsSummary",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster"
@@ -206,7 +206,7 @@
       "type": "timeseries",
       "title": "Actual cost vs. baseline",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -220,7 +220,7 @@
           "refId": "A",
           "queryType": "dailySavings",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster"
@@ -351,7 +351,7 @@
       "type": "timeseries",
       "title": "Reported savings by source",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -365,7 +365,7 @@
           "refId": "A",
           "queryType": "dailySavings",
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "clusterId": "$cluster"
@@ -510,7 +510,7 @@
         "label": "Cluster",
         "type": "query",
         "datasource": {
-          "type": "castai-radar-datasource",
+          "type": "largefish978-radar-datasource",
           "uid": "${DS_CASTAI_RADAR}"
         },
         "query": "workloadClusters",

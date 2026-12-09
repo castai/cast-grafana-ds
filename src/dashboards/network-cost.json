@@ -4,14 +4,14 @@
       "name": "DS_CASTAI_RADAR",
       "label": "Cast AI Radar",
       "type": "datasource",
-      "pluginId": "castai-radar-datasource",
+      "pluginId": "largefish978-radar-datasource",
       "pluginName": "Cast AI Radar"
     }
   ],
   "__requires": [
     {
       "type": "datasource",
-      "id": "castai-radar-datasource",
+      "id": "largefish978-radar-datasource",
       "name": "Cast AI Radar",
       "version": "0.1.0"
     }
@@ -35,7 +35,7 @@
       "type": "timeseries",
       "description": "Attributed daily egress charges by transfer category.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -47,7 +47,7 @@
       "targets": [
         {
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "refId": "A",
@@ -81,7 +81,7 @@
       "type": "timeseries",
       "description": "Attributed daily ingress charges by transfer category.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -93,7 +93,7 @@
       "targets": [
         {
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "refId": "A",
@@ -127,7 +127,7 @@
       "type": "timeseries",
       "description": "Daily reported egress bytes by transfer category.",
       "datasource": {
-        "type": "castai-radar-datasource",
+        "type": "largefish978-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -139,7 +139,7 @@
       "targets": [
         {
           "datasource": {
-            "type": "castai-radar-datasource",
+            "type": "largefish978-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "refId": "A",
@@ -188,7 +188,7 @@
         "query": "workloadClusters",
         "type": "query",
         "datasource": {
-          "type": "castai-radar-datasource",
+          "type": "largefish978-radar-datasource",
           "uid": "${DS_CASTAI_RADAR}"
         },
         "refresh": 1,
