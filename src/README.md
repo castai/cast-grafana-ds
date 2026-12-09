@@ -1,9 +1,28 @@
 # Cast AI Radar
 
-Explore Cast AI Kubernetes compute costs, savings, cost allocation, resource efficiency, and reliability in Grafana.
+Explore Cast AI Kubernetes costs, savings, resource efficiency and service reliability in Grafana.
 
-Add a **Cast AI Radar** data source, select your Cast AI region, and enter an organization-scoped read-only API key. Select **Save & test** to check access to the cost report. In the data source's **Dashboards** tab, import **Organization Cost**, **Realized Savings**, **Cost Allocation**, **Resource Efficiency**, **Reliability**, or **Workload Optimization**. Select a cluster row in Organization Cost or Reliability to explore its WOOP workloads.
+Track organization and cluster spend, identify overprovisioned clusters, and move from cost trends into workload-level context. Start with ready-made dashboards instead of building queries from scratch.
 
-**Realized Savings** and **Reliability** automatically detect the organization when the key can list clusters from exactly one organization. Set **Organization ID** in the data source configuration if detection is unavailable. Use the organization your API key is scoped to.
+## What you can explore
 
-All dashboards follow the Grafana time range. Reliability shows throughput, error rates, and response latency for clusters with the [Cast AI Reliability Metrics collector](https://docs.cast.ai/docs/reliability-metrics) and observed traffic. Realized Savings shows the reported autoscaler total and the individual source series. Hibernation is reported separately. Allocation groups can overlap, so summing their rows can double-count spend.
+- **Costs across your organization and clusters:** compute and storage costs, CPU and memory breakdowns, daily trends, and top clusters by spend.
+- **Allocation and resource efficiency:** cost allocation, CPU and memory overprovisioning, and workload optimization.
+- **Realized savings:** actual cost versus baseline, the reported autoscaler total, and individual source series. Hibernation is separate; use the autoscaler total independently of source trends.
+- **Reliability:** request and error throughput, error percentages, and response latency for clusters with Cast AI Reliability Metrics and observed traffic.
+- **Workload context:** estimated workload savings, historical workload cost, and drill-downs from Organization Cost cluster rows into Workload Optimization.
+- **Other operational views:** network cost and egress volume, nodes and storage, live migrations, and rebalancing.
+
+## Configure the data source
+
+1. Add **Cast AI Radar**, choose a Cast AI region, and enter an organization-scoped **read-only API key**.
+2. Select **Save & test**.
+3. In **Dashboards**, import the views you need.
+
+## Requirements and interpretation
+
+- Grafana **13.2.0 or newer**.
+- Reliability requires the **Cast AI Reliability Metrics collector** and observed traffic.
+
+[Organization and cluster cost reporting](https://docs.cast.ai/docs/organizational-cluster-cost-report)
+[Reliability Metrics](https://docs.cast.ai/docs/reliability-metrics)
