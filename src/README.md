@@ -17,15 +17,12 @@ Track organization and cluster spend, identify overprovisioned clusters, and mov
 
 1. Add **Cast AI Radar**, choose a Cast AI region, and enter an organization-scoped **read-only API key**.
 2. Select **Save & test**.
-3. In **Dashboards**, import the views you need. Start with **Organization Cost**, **Realized Savings**, or **Resource Efficiency**.
-
-For Realized Savings and Reliability, set **Organization ID** if automatic detection fails or finds multiple organizations. Cost, savings, efficiency, and reliability follow the Grafana time range; other views can show current or recent state.
+3. In **Dashboards**, import the views you need.
 
 ## Requirements and interpretation
 
 - Grafana **13.2.0 or newer**.
 - Reliability requires the **Cast AI Reliability Metrics collector** and observed traffic.
-- Allocation groups can overlap, so summing their rows can double-count spend.
 
 [Organization and cluster cost reporting](https://docs.cast.ai/docs/organizational-cluster-cost-report)
 [Reliability Metrics](https://docs.cast.ai/docs/reliability-metrics)
