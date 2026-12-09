@@ -4,14 +4,14 @@
       "name": "DS_CASTAI_RADAR",
       "label": "Cast AI Radar",
       "type": "datasource",
-      "pluginId": "largefish978-radar-datasource",
+      "pluginId": "castai-radar-datasource",
       "pluginName": "Cast AI Radar"
     }
   ],
   "__requires": [
     {
       "type": "datasource",
-      "id": "largefish978-radar-datasource",
+      "id": "castai-radar-datasource",
       "name": "Cast AI Radar",
       "version": "0.1.0"
     }
@@ -35,7 +35,7 @@
       "title": "Recent rebalancing plans",
       "description": "Up to 100 recent plans for the selected cluster. This inventory shows recent plans independently of the dashboard time range.",
       "datasource": {
-        "type": "largefish978-radar-datasource",
+        "type": "castai-radar-datasource",
         "uid": "${DS_CASTAI_RADAR}"
       },
       "gridPos": {
@@ -48,7 +48,7 @@
         {
           "refId": "A",
           "datasource": {
-            "type": "largefish978-radar-datasource",
+            "type": "castai-radar-datasource",
             "uid": "${DS_CASTAI_RADAR}"
           },
           "queryType": "rebalancingPlans",
@@ -85,7 +85,7 @@
         "query": "workloadClusters",
         "type": "query",
         "datasource": {
-          "type": "largefish978-radar-datasource",
+          "type": "castai-radar-datasource",
           "uid": "${DS_CASTAI_RADAR}"
         },
         "refresh": 1,

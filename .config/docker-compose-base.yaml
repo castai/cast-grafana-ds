@@ -1,7 +1,7 @@
 services:
   grafana:
     user: root
-    container_name: 'largefish978-radar-datasource'
+    container_name: 'castai-radar-datasource'
 
     build:
       context: .
@@ -19,14 +19,14 @@ services:
     cap_add:
       - SYS_PTRACE
     volumes:
-      - ../dist:/var/lib/grafana/plugins/largefish978-radar-datasource
+      - ../dist:/var/lib/grafana/plugins/castai-radar-datasource
       - ../provisioning:/etc/grafana/provisioning
-      - ..:/root/largefish978-radar-datasource
+      - ..:/root/castai-radar-datasource
 
     environment:
       CASTAI_GRAFANA_API_KEY: ${CASTAI_GRAFANA_API_KEY:-}
       NODE_ENV: development
-      GF_LOG_FILTERS: plugin.largefish978-radar-datasource:debug
+      GF_LOG_FILTERS: plugin.castai-radar-datasource:debug
       GF_LOG_LEVEL: debug
       GF_DATAPROXY_LOGGING: 1
-      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: largefish978-radar-datasource
+      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: castai-radar-datasource
