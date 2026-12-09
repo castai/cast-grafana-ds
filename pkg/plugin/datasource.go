@@ -40,10 +40,11 @@ func NewDatasource(_ context.Context, settings backend.DataSourceInstanceSetting
 		}
 	}
 	hosts := map[string]string{
-		"":      "https://api.cast.ai",
-		"us":    "https://api.cast.ai",
-		"eu":    "https://api.eu.cast.ai",
-		"india": "https://api.india.cast.ai",
+		"":        "https://api.cast.ai",
+		"us":      "https://api.cast.ai",
+		"eu":      "https://api.eu.cast.ai",
+		"india":   "https://api.india.cast.ai",
+		"sandbox": "https://api.dev-master.cast.ai",
 	}
 	host, ok := hosts[config.Region]
 	if !ok {

@@ -47,7 +47,7 @@ export type Report =
   | 'optimizationConstraints'
   | 'rebalancingPlans'
   | 'auditEvents';
-export type Region = 'us' | 'eu' | 'india';
+export type Region = 'us' | 'eu' | 'india' | 'sandbox';
 
 export interface CastQuery extends DataQuery {
   queryType: Report;

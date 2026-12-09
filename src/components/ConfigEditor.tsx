@@ -25,6 +25,7 @@ export function ConfigEditor({
           <option value="us">US</option>
           <option value="eu">EU</option>
           <option value="india">India</option>
+          <option value="sandbox">Sandbox</option>
         </select>
       </InlineField>
       <InlineField
