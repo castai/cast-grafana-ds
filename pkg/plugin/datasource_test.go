@@ -123,6 +123,18 @@ func TestAllocationCostClusterFilter(t *testing.T) {
 	}
 }
 
+func TestNewDatasourceSandboxRegion(t *testing.T) {
+	instance, err := NewDatasource(context.Background(), backend.DataSourceInstanceSettings{
+		JSONData: []byte(`{"region":"sandbox"}`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if host := instance.(*Datasource).host; host != "https://api.dev-master.cast.ai" {
+		t.Fatalf("Sandbox host = %q, want https://api.dev-master.cast.ai", host)
+	}
+}
+
 func TestNewDatasourceHTTPClient(t *testing.T) {
 	instance, err := NewDatasource(context.Background(), backend.DataSourceInstanceSettings{
 		DecryptedSecureJSONData: map[string]string{"apiKey": "test-key"},
