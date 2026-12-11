@@ -50,3 +50,4 @@ ci/
 .idea
 
 .eslintcache
+.worktrees/
